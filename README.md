@@ -12,7 +12,7 @@ Forgot which chest holds your items? Hover over a matching item and press **K** 
 
 All players’ searches share a **1.5 ms soft budget per server tick**. This spreads work across ticks to reduce lag spikes. More containers and slots can mean a longer wait. A message above the hotbar shows when a search is running.
 
-- **FindMe 3.2.3** (GTO, Minecraft 1.20.1) builds a list of **2,146,689 block positions** (129³) at the same radius and checks them all in one server task, even in empty space.
+- **FindMe 3.2.3** (Minecraft 1.20.1) builds a list of **2,146,689 block positions** (129³) at the same radius and checks them all in one server task, even in empty space.
 - **Chest Tracker 2.8.4** (ponuing port) can search saved records on the client without a server scan. That saves server work, but records may be missing or out of date if another player moved items. Refreshing Range Lens reads the inventories again.
 
 *These counts describe different kinds of work. They don’t measure search speed.*
