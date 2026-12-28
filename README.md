@@ -6,16 +6,23 @@
 
 Forgot which chest holds your items? Hover over a matching item and press **K** to see nearby containers outlined in cyan, even through walls. Craft a Range Terminal to browse everything stored nearby.
 
-## Search performance compared with FindMe and Chest Tracker
+## Range Lens vs. FindMe and Chest Tracker
 
-**Range Lens** can find items in nearby containers you’ve never opened. At a **64-block radius**, it checks up to **81 chunk coordinates** (9 × 9), then visits block entities in loaded chunks and reads eligible inventories. It skips ordinary blocks and never loads extra chunks.
+| Mod | Finding items | Getting items | Multiplayer |
+| --- | --- | --- | --- |
+| Range Lens | Highlight containers holding the hovered item through walls or browse nearby totals in the crafted terminal. Filter by item, tag, mod or exact storage block. | Open the nearest match if distance and permissions allow. | Client and server |
+| FindMe 3.2.3 (Minecraft 1.20.1) | Hover over an item and use a shortcut to mark nearby containers with particles. | Use shortcuts to pull one item or up to a stack. | Client and server |
+| Chest Tracker 2.8.4 (ponuing port) | Browse and filter saved inventories in the current dimension. Click an item to highlight locations. | Follow the highlights to the container. | Client only |
 
-All players’ searches share a **1.5 ms soft budget per server tick**. This spreads work across ticks to reduce lag spikes. More containers and slots can mean a longer wait. A message above the hotbar shows when a search is running.
+### Search performance
 
-- **FindMe 3.2.3** (Minecraft 1.20.1) builds a list of **2,146,689 block positions** (129³) at the same radius and checks them all in one server task, even in empty space.
-- **Chest Tracker 2.8.4** (ponuing port) can search saved records on the client without a server scan. That saves server work, but records may be missing or out of date if another player moved items. Refreshing Range Lens reads the inventories again.
+The example below uses a **64-block radius**. FindMe defaults to 8 blocks and Range Lens to 256. The counts below come from the code and don’t measure elapsed time.
 
-*These counts describe different kinds of work. They don’t measure search speed.*
+**FindMe** builds a list of **2,146,689 block positions** (129³) and checks them in one server task, even in empty space. Doubling the radius means nearly eight times as many positions.
+
+**Range Lens** checks up to **81 chunk coordinates** (9 × 9), then visits block entities in loaded chunks and reads eligible inventories, even in containers you’ve never opened. All players’ searches share a **1.5 ms soft budget per server tick** to reduce lag spikes. More containers and slots can mean a longer wait.
+
+**Chest Tracker** can search local records repeatedly without a server scan. Unrecorded containers may be missing, and records can go stale when another player moves items. Refreshing Range Lens reads the inventories again.
 
 ## Range Terminal
 
