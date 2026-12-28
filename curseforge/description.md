@@ -31,9 +31,16 @@ Craft a **Range Terminal**, hold it in either hand and right-click the air. You�
 - **O** tries to open the nearest matching container. Distance and access rules apply.
 - **G** adjusts your search radius. You can also edit the radius directly in the terminal.
 
-## Search performance
+## Search performance compared with FindMe and Chest Tracker
 
-Range Lens checks block entities in loaded chunks and skips ordinary blocks. Searches never load extra chunks. All players’ searches share a soft budget of **1.5 ms per server tick**. Large searches can take several ticks, with a progress message above the hotbar.
+**Range Lens** can find items in nearby containers you’ve never opened. At a **64-block radius**, it checks up to **81 chunk coordinates** (9 × 9), then visits block entities in loaded chunks and reads eligible inventories. It skips ordinary blocks and never loads extra chunks.
+
+All players’ searches share a **1.5 ms soft budget per server tick**. This spreads work across ticks to reduce lag spikes. More containers and slots can mean a longer wait. A message above the hotbar shows when a search is running.
+
+- **FindMe 3.2.3** (GTO, Minecraft 1.20.1) builds a list of **2,146,689 block positions** (129³) at the same radius and checks them all in one server task, even in empty space.
+- **Chest Tracker 2.8.4** (ponuing port) can search saved records on the client without a server scan. That saves server work, but records may be missing or out of date if another player moved items. Refreshing Range Lens reads the inventories again.
+
+*These counts describe different kinds of work. They don’t measure search speed.*
 
 The default radius is **256 blocks**. Server owners can change the limit with `maxRadius` in `rangelens-server.toml`.
 
