@@ -30,7 +30,7 @@ public final class SearchService {
     }
 
     public void submit(ServerPlayer player, Request request) {
-        SearchScope scope = new SearchScope(player, player.serverLevel(), player.blockPosition(), request.radius());
+        SearchScope scope = new SearchScope(player, player.level(), player.blockPosition(), request.radius());
         if (scope.active()) jobs.replace(player, new SearchJob(scope, sources, request));
         else LensNetwork.reply(player, Result.empty(request));
     }

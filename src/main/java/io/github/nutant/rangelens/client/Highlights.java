@@ -2,83 +2,35 @@ package io.github.nutant.rangelens.client;
 
 import io.github.nutant.rangelens.network.Result;
 
-import net.minecraft.Util;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.RenderStateShard;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.client.renderer.RenderType.CompositeState;
 import net.minecraft.core.BlockPos;
-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-
-import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
-import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexFormat;
-import it.unimi.dsi.fastutil.longs.LongList;
-import it.unimi.dsi.fastutil.longs.LongLists;
+import net.minecraft.gizmos.*;
+import net.minecraft.util.Util;
+import net.minecraft.world.phys.AABB;
 
 final class Highlights {
 
-    private static LongList positions = LongLists.emptyList();
-
-    // RenderStateShard exposes the vanilla line states to subclasses.
-    private static final class Lines extends RenderStateShard {
-
-        private Lines() {
-            super("rangelens:lines", () -> {}, () -> {});
-        }
-
-        private static final RenderType TYPE = RenderType.create("rangelens:through_walls_lines",
-                DefaultVertexFormat.POSITION_COLOR_NORMAL, VertexFormat.Mode.LINES, 256, false, false,
-                CompositeState.builder()
-                        .setShaderState(RenderStateShard.RENDERTYPE_LINES_SHADER)
-                        .setLineState(RenderStateShard.DEFAULT_LINE)
-                        .setLayeringState(RenderStateShard.VIEW_OFFSET_Z_LAYERING)
-                        .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
-                        .setDepthTestState(RenderStateShard.NO_DEPTH_TEST)
-                        .setCullState(RenderStateShard.NO_CULL)
-                        .setLightmapState(RenderStateShard.NO_LIGHTMAP)
-                        .setWriteMaskState(RenderStateShard.COLOR_WRITE)
-                        .createCompositeState(false));
-    }
-
+    private static final CuboidGizmo[] EMPTY = {};
+    private static final GizmoStyle STYLE = GizmoStyle.stroke(0xff19ffd9);
+    private static CuboidGizmo[] boxes = EMPTY;
     private static long expires;
 
     static void receive(Result result) {
-        positions = result.positions();
-        expires = Util.getMillis() + 15_000L;
-    }
-
-    static void expire() {
-        if (!positions.isEmpty() && Util.getMillis() >= expires) clear();
+        var positions = result.positions();
+        boxes = new CuboidGizmo[positions.size()];
+        for (int i = 0; i < boxes.length; i++) boxes[i] = new CuboidGizmo(new AABB(BlockPos.of(positions.getLong(i))).inflate(.005), STYLE, false);
+        expires = Util.getMillis() + 15000L;
     }
 
     static void clear() {
-        positions = LongLists.emptyList();
+        boxes = EMPTY;
     }
 
-    static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || positions.isEmpty()) return;
-        PoseStack pose = event.getPoseStack();
-        var camera = event.getCamera().getPosition();
-        BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
-        var lines = buffers.getBuffer(Lines.TYPE);
-        for (int i = 0, size = positions.size(); i < size; i++) {
-            long packed = positions.getLong(i);
-            double x = BlockPos.getX(packed) - camera.x;
-            double y = BlockPos.getY(packed) - camera.y;
-            double z = BlockPos.getZ(packed) - camera.z;
-            LevelRenderer.renderLineBox(pose, lines, x - .005, y - .005, z - .005,
-                    x + 1.005, y + 1.005, z + 1.005, .1F, 1F, .85F, 1F);
+    static void tick() {
+        if (boxes.length == 0) return;
+        if (Util.getMillis() >= expires) {
+            clear();
+            return;
         }
-        // NO_DEPTH_TEST leaves the particle pass's enabled depth test unchanged.
-        RenderSystem.disableDepthTest();
-        try {
-            buffers.endBatch(Lines.TYPE);
-        } finally {
-            RenderSystem.enableDepthTest();
-        }
+        for (var box : boxes) Gizmos.addGizmo(box).setAlwaysOnTop();
     }
 }

@@ -28,7 +28,8 @@ public class ResultTest {
             legacy.writeBoolean(true);
             legacy.writeBoolean(true);
             legacy.writeVarInt(0);
-            legacy.writeCollection(positions, RegistryFriendlyByteBuf::writeBlockPos);
+            legacy.writeVarInt(positions.size());
+            for (var pos : positions) legacy.writeBlockPos(pos);
             result.write(encoded);
             assertEquals(legacy, encoded);
             assertEquals(result, Result.read(legacy));

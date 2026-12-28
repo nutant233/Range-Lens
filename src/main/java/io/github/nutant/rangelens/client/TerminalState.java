@@ -5,7 +5,7 @@ import io.github.nutant.rangelens.network.StoredItem;
 
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -93,7 +93,7 @@ final class TerminalState {
 
         final StoredItem item;
         private String name, id;
-        private ResourceLocation key;
+        private Identifier key;
         private String[] tags;
         private Component total;
         private String label;
@@ -125,7 +125,7 @@ final class TerminalState {
         }
 
         private boolean hasTag(String part) {
-            if (tags == null) tags = item.stack().getTags().map(tag -> tag.location().toString()).toArray(String[]::new);
+            if (tags == null) tags = item.stack().typeHolder().tags().map(tag -> tag.location().toString()).toArray(String[]::new);
             for (String tag : tags) if (tag.contains(part)) return true;
             return false;
         }

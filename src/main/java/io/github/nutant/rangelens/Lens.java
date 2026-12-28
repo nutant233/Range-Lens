@@ -24,12 +24,12 @@ public final class Lens {
     static final ModConfigSpec SERVER_CONFIG = MAX_RADIUS.next().build();
 
     public Lens(net.neoforged.bus.api.IEventBus modBus, net.neoforged.fml.ModContainer container) {
-        container.registerConfig(ModConfig.Type.SERVER, SERVER_CONFIG);
+        container.registerConfig(ModConfig.Type.SYNCED, SERVER_CONFIG, "rangelens-server.toml");
         TerminalItem.register(modBus);
         SearchService searches = new SearchService(StorageSources.create());
         searches.register(NeoForge.EVENT_BUS);
         modBus.addListener((net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent event) -> LensNetwork.register(event, searches::submit));
-        if (FMLEnvironment.dist == Dist.CLIENT) {
+        if (FMLEnvironment.getDist() == Dist.CLIENT) {
             Client.init(modBus);
         }
     }

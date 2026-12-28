@@ -24,7 +24,7 @@ public final class LensNetwork {
     }
 
     public static void send(Request request) {
-        PacketDistributor.sendToServer(request);
+        net.neoforged.neoforge.client.network.ClientPacketDistributor.sendToServer(request);
     }
 
     public static void reply(ServerPlayer player, Result result) {

@@ -1,8 +1,8 @@
 ![Which chest was it? Hover an item and press K to find it.](images/locate.png)
 
-**Minecraft 1.21.1 · NeoForge · Java 21**
+**Minecraft 26.3 · NeoForge · Java 25**
 
-You need a stack of redstone. You know you have one somewhere. Hover over redstone in your inventory or in JEI, REI or EMI and press **K**. The containers holding it light up in cyan for 15 seconds, even through walls.
+You need a stack of redstone. You know you have one somewhere. Hover over redstone in your inventory or in JEI or REI and press **K**. The containers holding it light up in cyan for 15 seconds, even through walls.
 
 ## Browse your storage
 
@@ -41,7 +41,7 @@ The default radius is **256 blocks**. Server owners can change the limit with `m
 
 For multiplayer, install the same version on the **client and server**.
 
-- **JEI, REI and EMI** let you use K and O directly on items in their browsers.
+- **JEI and REI** let you use K and O directly on items in their browsers.
 - **Applied Energistics 2** adds support for searching storage cells in nearby ME Drives and ME Chests.
 
 All integrations are optional. The Range Terminal works on its own.

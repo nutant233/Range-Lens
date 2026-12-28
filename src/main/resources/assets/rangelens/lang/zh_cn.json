@@ -3,7 +3,7 @@
   "rangelens.limited": "结果过多或物品数据过大，部分条目未显示",
   "rangelens.failed": "查询失败，请查看服务端日志",
   "rangelens.missing": "范围内未找到该物品",
-  "key.categories.rangelens": "范围寻物",
+  "key.category.rangelens.main": "范围寻物",
   "key.rangelens.locate": "定位悬停物品",
   "key.rangelens.open": "打开最近的来源容器",
   "key.rangelens.radius": "设置搜索半径（格）",

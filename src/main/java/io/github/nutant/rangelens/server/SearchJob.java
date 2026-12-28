@@ -118,6 +118,6 @@ final class SearchJob implements ObjLongConsumer<ItemStack> {
     }
 
     private void message(String key) {
-        player().displayClientMessage(Component.translatable(key), false);
+        player().sendSystemMessage(Component.translatable(key), false);
     }
 }

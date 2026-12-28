@@ -6,14 +6,14 @@ import io.github.nutant.rangelens.TerminalItem;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 
 public record Request(int id, QueryMode mode, int radius, ContainerFilter filter, @org.jetbrains.annotations.Nullable Block block, @org.jetbrains.annotations.Nullable ItemStack stack) implements CustomPacketPayload {
 
-    static final Type<Request> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("rangelens", "request"));
+    static final Type<Request> TYPE = new Type<>(Identifier.fromNamespaceAndPath("rangelens", "request"));
 
     @Override
     public Type<Request> type() {

@@ -8,8 +8,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
 import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
-import net.neoforged.neoforge.items.wrapper.InvWrapper;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.VanillaContainerWrapper;
 
 import lombok.RequiredArgsConstructor;
 import org.jetbrains.annotations.Nullable;
@@ -29,7 +30,7 @@ public class StorageSources {
     @Nullable
     public StorageCursor cursor(BlockEntity be, ItemStack target) {
         // Each physical half appears in the chunk scan. Forge's combined capability would count both twice.
-        IItemHandler handler = be instanceof ChestBlockEntity chest ? new InvWrapper(chest) : be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null);
+        ResourceHandler<ItemResource> handler = be instanceof ChestBlockEntity chest ? VanillaContainerWrapper.of(chest) : be.getLevel().getCapability(Capabilities.Item.BLOCK, be.getBlockPos(), null);
         return handler == null ? null : new Slots(handler, target);
     }
 
@@ -40,19 +41,19 @@ public class StorageSources {
     @RequiredArgsConstructor
     private static final class Slots implements StorageCursor {
 
-        private final IItemHandler handler;
+        private final ResourceHandler<ItemResource> handler;
         private final ItemStack target;
         private int slot;
 
         @Override
         public boolean advance(ObjLongConsumer<ItemStack> sink) {
-            int size = handler.getSlots();
+            int size = handler.size();
             if (slot >= size) return false;
-            ItemStack stack = handler.getStackInSlot(slot++);
-            if (!stack.isEmpty() && (target.isEmpty() || ItemStack.isSameItemSameComponents(stack, target))) {
-                sink.accept(stack, stack.getCount());
+            ItemResource resource = handler.getResource(slot);
+            if (!resource.isEmpty() && (target.isEmpty() || resource.matches(target))) {
+                sink.accept(resource.toStack(), handler.getAmountAsLong(slot));
             }
-            return slot < size;
+            return ++slot < size;
         }
     }
 }

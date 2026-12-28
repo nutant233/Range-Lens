@@ -6,7 +6,7 @@ import io.github.nutant.rangelens.network.ContainerFilter;
 import io.github.nutant.rangelens.network.QueryMode;
 import io.github.nutant.rangelens.network.Result;
 
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.util.Locale;
 
@@ -99,10 +99,16 @@ final class TerminalScreen extends Screen {
             updateList();
         });
         int bottom = top + gridHeight;
-        radius = addRenderableWidget(new EditBox(font, right - 63, bottom + 5, 34, 11, RADIUS));
+        radius = addRenderableWidget(new EditBox(font, right - 63, bottom + 5, 34, 11, RADIUS) {
+
+            @Override
+            public void insertText(String input) {
+                if (digits(input)) super.insertText(input);
+            }
+        });
         radius.setBordered(false);
         radius.setMaxLength(5);
-        radius.setFilter(TerminalScreen::digits);
+
         radius.setValue(Integer.toString(RadiusSettings.radius()));
         var hint = Tooltip.create(Component.translatable("screen.rangelens.apply_radius", maxRadius));
         radius.setTooltip(hint);
@@ -216,7 +222,9 @@ final class TerminalScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double x, double y, int button) {
+    public boolean mouseClicked(net.minecraft.client.input.MouseButtonEvent event, boolean doubleClick) {
+        double x = event.x(), y = event.y();
+        int button = event.button();
         int tab = tabAt(x, y);
         if (tab == ContainerFilter.CUSTOM.ordinal()) {
             if (button == 1) {
@@ -275,11 +283,12 @@ final class TerminalScreen extends Screen {
             Client.request(button == 0 ? QueryMode.LOCATE : QueryMode.OPEN, entry.item.stack(), filter, selectedBlock());
             return true;
         }
-        return super.mouseClicked(x, y, button);
+        return super.mouseClicked(event, doubleClick);
     }
 
     @Override
-    public boolean mouseDragged(double x, double y, int button, double dx, double dy) {
+    public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
+        double x = event.x(), y = event.y();
         if (resizing) {
             int c = Mth.clamp((int) Math.round((2 * x - width - 36) / CELL), 9, Math.max(9, (width - 60) / CELL));
             int r = Mth.clamp((int) Math.round((2 * y - height - 46) / CELL), 5, Math.max(5, (height - 76) / CELL));
@@ -296,14 +305,14 @@ final class TerminalScreen extends Screen {
             scrollTo(y);
             return true;
         }
-        return super.mouseDragged(x, y, button, dx, dy);
+        return super.mouseDragged(event, dx, dy);
     }
 
     @Override
-    public boolean mouseReleased(double x, double y, int button) {
+    public boolean mouseReleased(net.minecraft.client.input.MouseButtonEvent event) {
         resizing = false;
         dragOffset = -1;
-        return super.mouseReleased(x, y, button);
+        return super.mouseReleased(event);
     }
 
     @Override
@@ -314,30 +323,31 @@ final class TerminalScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(int key, int scan, int modifiers) {
+    public boolean keyPressed(net.minecraft.client.input.KeyEvent event) {
+        int key = event.key();
         if (picking) {
-            if (key == GLFW.GLFW_KEY_ESCAPE) picking = false;
+            if (key == InputConstants.KEY_ESCAPE) picking = false;
             return true;
         }
-        if (radius.isFocused() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
+        if (radius.isFocused() && (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER)) {
             applyRadius();
             setFocused(search);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_PAGE_DOWN || key == GLFW.GLFW_KEY_PAGE_UP) {
-            row = Mth.clamp(row + (key == GLFW.GLFW_KEY_PAGE_DOWN ? rows : -rows), 0, maxRow);
+        if (key == InputConstants.KEY_PAGEDOWN || key == InputConstants.KEY_PAGEUP) {
+            row = Mth.clamp(row + (key == InputConstants.KEY_PAGEDOWN ? rows : -rows), 0, maxRow);
             return true;
         }
-        if (key == GLFW.GLFW_KEY_F && hasControlDown()) {
+        if (key == InputConstants.KEY_F && event.hasControlDownWithQuirk()) {
             setFocused(search);
             search.moveCursorToEnd(false);
             search.setHighlightPos(0);
             return true;
         }
-        return super.keyPressed(key, scan, modifiers);
+        return super.keyPressed(event);
     }
 
-    private static void bevel(GuiGraphics g, int x, int y, int w, int h, int fill, boolean raised) {
+    private static void bevel(GuiGraphicsExtractor g, int x, int y, int w, int h, int fill, boolean raised) {
         int bright = dark ? 0xff677482 : 0xffffffff;
         int shade = dark ? 0xff141920 : 0xff454545;
         g.fill(x, y, x + w, y + h, raised ? shade : bright);
@@ -346,8 +356,7 @@ final class TerminalScreen extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g, mouseX, mouseY, partialTick);
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
         int right = left + gridWidth + 14, bottom = top + gridHeight;
         int panel = dark ? 0xff353f4b : 0xffc6c6c6;
         int ink = dark ? 0xffe2edf4 : 0xff303030;
@@ -358,32 +367,32 @@ final class TerminalScreen extends Screen {
             bevel(g, left - 30, y, active ? 26 : 22, 22, active ? 0xff66d4c4 : tab == i ? 0xff99bdbd : panel, true);
             if (FILTERS[i] == ContainerFilter.CUSTOM) {
                 bevel(g, left - 28, y + 2, CELL, CELL, dark ? 0xff222b34 : 0xff777777, false);
-                if (sample.isEmpty()) g.drawCenteredString(font, "+", left - 19, y + 7, 0xff96ffee);
-                else g.renderItem(sample, left - 27, y + 3);
-            } else g.renderItem(ICONS[i], left - 27, y + 3);
+                if (sample.isEmpty()) g.centeredText(font, "+", left - 19, y + 7, 0xff96ffee);
+                else g.item(sample, left - 27, y + 3);
+            } else g.item(ICONS[i], left - 27, y + 3);
         }
         g.fill(left - 7, top - 47, right + 7, bottom + 19, 0xff14171b);
         bevel(g, left - 6, top - 46, gridWidth + 26, 64 + gridHeight, panel, true);
-        g.drawString(font, title, left, top - 36, ink, false);
+        g.text(font, title, left, top - 36, ink, false);
         bevel(g, left, top - 21, gridWidth + 14, 18, 0xff222932, false);
         if (search.isFocused()) g.fill(left + 1, top - 5, right - 1, top - 4, 0xff52cfbe);
-        if (query.isEmpty()) g.drawString(font, SEARCH, left + 9, top - 15, 0xff9baab7, false);
-        g.drawString(font, "?", right - 10, top - 16, 0xff90ded6, false);
-        g.drawString(font, RADIUS, right - 69 - font.width(RADIUS), bottom + 5, ink, false);
+        if (query.isEmpty()) g.text(font, SEARCH, left + 9, top - 15, 0xff9baab7, false);
+        g.text(font, "?", right - 10, top - 16, 0xff90ded6, false);
+        g.text(font, RADIUS, right - 69 - font.width(RADIUS), bottom + 5, ink, false);
         bevel(g, right - 66, bottom + 2, 40, 15, 0xff222932, false);
         if (radius.isFocused()) g.fill(right - 65, bottom + 15, right - 27, bottom + 16, 0xff52cfbe);
         if (!picking) {
             bevel(g, right - 12, top, 12, gridHeight, dark ? 0xff202934 : 0xff858585, false);
             bevel(g, right - 11, handleY(), 10, handleHeight(), maxRow > 0 ? panel : dark ? 0xff414a55 : 0xffa7a7a7, true);
         }
-        g.drawString(font, footer, left, bottom + 5, ink, false);
+        g.text(font, footer, left, bottom + 5, ink, false);
         for (int i = 0; i < 3; i++) g.fill(right + 2 - i * 3, bottom + 14, right + 4 - i * 3, bottom + 16 - i * 3, ink);
         if (picking) renderInventory(g, ink);
         else renderGrid(g, mouseX, mouseY);
-        super.render(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g, mouseX, mouseY, partialTick);
         if (picking) {
             var stack = inventoryAt(mouseX, mouseY);
-            if (!stack.isEmpty()) g.renderTooltip(font, stack, mouseX, mouseY);
+            if (!stack.isEmpty()) g.setTooltipForNextFrame(font, stack, mouseX, mouseY);
             return;
         }
         var entry = hovered(mouseX, mouseY);
@@ -391,48 +400,48 @@ final class TerminalScreen extends Screen {
             var lines = getTooltipFromItem(minecraft, entry.item.stack());
             lines.add(entry.total());
             lines.add(ACTIONS);
-            g.renderComponentTooltip(font, lines, mouseX, mouseY);
-        } else if (tab >= 0) g.renderTooltip(font, labels[tab], mouseX, mouseY);
-        else if (onGrip(mouseX, mouseY)) g.renderTooltip(font, RESIZE, mouseX, mouseY);
+            g.setComponentTooltipForNextFrame(font, lines, mouseX, mouseY);
+        } else if (tab >= 0) g.setTooltipForNextFrame(font, labels[tab], mouseX, mouseY);
+        else if (onGrip(mouseX, mouseY)) g.setTooltipForNextFrame(font, RESIZE, mouseX, mouseY);
         else if (mouseX >= right - 14 && mouseX < right && mouseY >= top - 21 && mouseY < top - 3)
-            g.renderTooltip(font, SYNTAX, mouseX, mouseY);
+            g.setTooltipForNextFrame(font, SYNTAX, mouseX, mouseY);
     }
 
     @Override
-    public boolean charTyped(char codePoint, int modifiers) {
-        return picking || super.charTyped(codePoint, modifiers);
+    public boolean charTyped(net.minecraft.client.input.CharacterEvent event) {
+        return picking || super.charTyped(event);
     }
 
-    private void renderInventory(GuiGraphics g, int ink) {
+    private void renderInventory(GuiGraphicsExtractor g, int ink) {
         int startX = inventoryLeft(), startY = inventoryTop();
-        g.drawString(font, PICK, startX, startY - 14, ink, false);
+        g.text(font, PICK, startX, startY - 14, ink, false);
         for (int i = 0; i < 36; i++) {
             int x = startX + i % 9 * CELL, y = startY + i / 9 * CELL;
             var stack = inventoryStack(i);
             boolean block = stack.getItem() instanceof BlockItem;
             bevel(g, x, y, CELL, CELL, block ? 0xff518d87 : dark ? 0xff222b34 : 0xff8b8b8b, false);
-            g.renderItem(stack, x + 1, y + 1);
+            g.item(stack, x + 1, y + 1);
         }
     }
 
-    private void renderGrid(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderGrid(GuiGraphicsExtractor g, int mouseX, int mouseY) {
         int first = row * cols;
         for (int i = 0; i < rows * cols; i++) {
             int x = left + i % cols * CELL, y = top + i / cols * CELL;
             bevel(g, x, y, CELL, CELL, dark ? 0xff222b34 : 0xff8b8b8b, false);
             if (first + i >= state.size()) continue;
             var entry = state.at(first + i);
-            g.renderItem(entry.item.stack(), x + 1, y + 1);
+            g.item(entry.item.stack(), x + 1, y + 1);
             var pose = g.pose();
-            pose.pushPose();
-            pose.translate(x + 17, y + 17, 200);
+            pose.pushMatrix();
+            pose.translate(x + 17, y + 17);
             if (mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL) g.fill(-16, -16, 0, 0, 0x66ffffff);
             if (entry.item.amount() > 1) {
                 String amount = entry.label();
-                if (amount.length() > 2) pose.scale(0.75f, 0.75f, 1);
-                g.drawString(font, amount, -font.width(amount), -font.lineHeight, 0xffffff);
+                if (amount.length() > 2) pose.scale(0.75f, 0.75f);
+                g.text(font, amount, -font.width(amount), -font.lineHeight, 0xffffffff);
             }
-            pose.popPose();
+            pose.popMatrix();
         }
     }
 }

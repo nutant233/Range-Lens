@@ -32,21 +32,21 @@ public final class Client {
         modBus.addListener(Client::registerOverlays);
         IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(ClientKeys::keyPressed);
-        bus.addListener(Highlights::render);
+
         bus.addListener(Client::tick);
         bus.addListener(Client::logout);
     }
 
     private static void registerOverlays(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rangelens", "searching"), (graphics, partialTick) -> {
+        event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, net.minecraft.resources.Identifier.fromNamespaceAndPath("rangelens", "searching"), (graphics, partialTick) -> {
             if (pending == null) return;
             Minecraft mc = Minecraft.getInstance();
-            var gui = mc.gui;
+            var gui = mc.gui.hud;
             int width = graphics.guiWidth(), height = graphics.guiHeight();
-            if (mc.options.hideGui || mc.screen instanceof TerminalScreen) return;
+            if (gui.isHidden() || mc.gui.screen() instanceof TerminalScreen) return;
             // Leave one line above Forge's action bar, including extra health rows.
             int actionBar = Math.max(68, Math.max(gui.leftHeight, gui.rightHeight) + 9);
-            graphics.drawCenteredString(mc.font, SEARCHING, width / 2, height - actionBar - 16, 0x55FFFF);
+            graphics.centeredText(mc.font, SEARCHING, width / 2, height - actionBar - 16, 0xff55ffff);
         });
     }
 
@@ -57,7 +57,7 @@ public final class Client {
             level = mc.level;
         }
         ClientKeys.tick(mc);
-        Highlights.expire();
+        Highlights.tick();
     }
 
     private static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
@@ -71,7 +71,7 @@ public final class Client {
     }
 
     public static void openTerminal() {
-        Minecraft.getInstance().setScreen(new TerminalScreen());
+        Minecraft.getInstance().gui.setScreen(new TerminalScreen());
         refresh(ContainerFilter.ALL, null);
     }
 
@@ -87,8 +87,8 @@ public final class Client {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || stack.isEmpty()) return;
         ItemStack target = stack.copyWithCount(1);
-        if (mc.screen != null) mc.screen.onClose();
-        if (mc.screen != null) mc.setScreen(null);
+        if (mc.gui.screen() != null) mc.gui.screen().onClose();
+        if (mc.gui.screen() != null) mc.gui.setScreen(null);
         Highlights.clear();
         send(mode, target, filter, block);
     }
@@ -104,7 +104,7 @@ public final class Client {
         Minecraft mc = Minecraft.getInstance();
         if (sequence != result.id() || pending != result.mode() || level != mc.level) return;
         if (pending == QueryMode.TERMINAL) {
-            if (mc.screen instanceof TerminalScreen screen) screen.receive(result);
+            if (mc.gui.screen() instanceof TerminalScreen screen) screen.receive(result);
         } else {
             Highlights.receive(result);
         }

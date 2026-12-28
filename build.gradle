@@ -29,6 +29,7 @@ neoForge {
         "${mod_id}" { sourceSet sourceSets.main }
     }
 }
+tasks.named('test') { useJUnit() }
 
 
 repositories {
@@ -41,7 +42,6 @@ repositories {
 
 dependencies {
     compileOnly "maven.modrinth:jei:${jei_version}@jar"
-    compileOnly "maven.modrinth:emi:${emi_version}@jar"
     compileOnly "maven.modrinth:rei:${rei_version}@jar"
     compileOnly "maven.modrinth:cloth-config:${cloth_config_version}@jar"
     compileOnly "maven.modrinth:ae2:${ae2_version}@jar"

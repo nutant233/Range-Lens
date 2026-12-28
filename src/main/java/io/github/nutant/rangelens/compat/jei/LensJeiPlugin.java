@@ -2,7 +2,7 @@ package io.github.nutant.rangelens.compat.jei;
 
 import io.github.nutant.rangelens.Lens;
 
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 import mezz.jei.api.IModPlugin;
@@ -13,11 +13,11 @@ import mezz.jei.api.runtime.IJeiRuntime;
 @JeiPlugin
 public final class LensJeiPlugin implements IModPlugin {
 
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Lens.ID, "jei");
+    private static final Identifier ID = Identifier.fromNamespaceAndPath(Lens.ID, "jei");
     private static IJeiRuntime runtime;
 
     @Override
-    public ResourceLocation getPluginUid() {
+    public Identifier getPluginUid() {
         return ID;
     }
 

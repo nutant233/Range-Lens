@@ -10,7 +10,7 @@ import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
 record SearchScope(ServerPlayer player, ServerLevel level, BlockPos origin, int radius) {
 
     boolean active() {
-        return !player.isRemoved() && player.isAlive() && !player.isSpectator() && player.serverLevel() == level;
+        return !player.isRemoved() && player.isAlive() && !player.isSpectator() && player.level() == level;
     }
 
     boolean readable(BlockEntity be) {

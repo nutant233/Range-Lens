@@ -6,7 +6,7 @@
       "conditions": {
         "items": [
           {
-            "items": ["minecraft:compass"]
+            "items": "minecraft:compass"
           }
         ]
       }
@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipe": "rangelens:terminal"
+        "recipes": "rangelens:terminal"
       }
     }
   },

@@ -3,7 +3,7 @@
   "rangelens.limited": "Some results exceeded the size or entry limit",
   "rangelens.failed": "Search failed. Check the server log.",
   "rangelens.missing": "No matching items in range",
-  "key.categories.rangelens": "Range Lens",
+  "key.category.rangelens.main": "Range Lens",
   "key.rangelens.locate": "Locate hovered item",
   "key.rangelens.open": "Open nearest source",
   "key.rangelens.radius": "Search radius (blocks)",

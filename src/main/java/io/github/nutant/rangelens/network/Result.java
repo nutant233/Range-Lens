@@ -2,7 +2,7 @@ package io.github.nutant.rangelens.network;
 
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongList;
@@ -15,7 +15,7 @@ public record Result(int id, QueryMode mode, boolean reset, boolean last,
                      List<StoredItem> items, LongList positions)
         implements CustomPacketPayload {
 
-    static final Type<Result> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("rangelens", "result"));
+    static final Type<Result> TYPE = new Type<>(Identifier.fromNamespaceAndPath("rangelens", "result"));
 
     @Override
     public Type<Result> type() {
@@ -27,8 +27,14 @@ public record Result(int id, QueryMode mode, boolean reset, boolean last,
     }
 
     static Result read(RegistryFriendlyByteBuf buffer) {
-        return new Result(buffer.readInt(), buffer.readEnum(QueryMode.class), buffer.readBoolean(), buffer.readBoolean(),
-                buffer.readList(buf -> StoredItem.read(buffer)), LongArrayList.wrap(buffer.readLongArray()));
+        int id = buffer.readInt();
+        QueryMode mode = buffer.readEnum(QueryMode.class);
+        boolean reset = buffer.readBoolean(), last = buffer.readBoolean();
+        int count = buffer.readVarInt();
+        if (count < 0 || count > 128) throw new io.netty.handler.codec.DecoderException("Invalid terminal page length");
+        var items = new java.util.ArrayList<StoredItem>(count);
+        for (int i = 0; i < count; i++) items.add(StoredItem.read(buffer));
+        return new Result(id, mode, reset, last, items, LongArrayList.wrap(buffer.readLongArray()));
     }
 
     void write(RegistryFriendlyByteBuf buffer) {
@@ -36,7 +42,8 @@ public record Result(int id, QueryMode mode, boolean reset, boolean last,
         buffer.writeEnum(mode);
         buffer.writeBoolean(reset);
         buffer.writeBoolean(last);
-        buffer.writeCollection(items, (buf, item) -> item.write(buffer));
+        buffer.writeVarInt(items.size());
+        for (var item : items) item.write(buffer);
         buffer.writeVarInt(positions.size());
         for (int i = 0; i < positions.size(); i++) buffer.writeLong(positions.getLong(i));
     }
