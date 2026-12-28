@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Range Lens · CurseForge 发布预览</title>
+<style>
+*{box-sizing:border-box}body{background:#10171e;color:#e6ecef;font:16px/1.6 system-ui;margin:0}
+main{max-width:1380px;margin:auto;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:26px;padding:24px}
+aside{position:sticky;top:20px;align-self:start;background:#1d2b36;padding:20px;border-radius:14px}
+label,input,textarea,button{display:block;width:100%}label{margin:14px 0;font:14px monospace;color:#93e4d6}
+textarea,input{padding:10px;margin-top:6px;background:#111c24;color:#fff;border:1px solid #506574;border-radius:6px}
+button{background:#65dbcb;color:#112724;font-weight:700;border:none;cursor:pointer;padding:12px;border-radius:6px}
+textarea{height:145px}h2{color:#79e6d5}img{display:block;max-width:100%;margin:auto;border-radius:8px}
+p:first-child{margin-top:0}td,th{border:1px solid #445563;padding:8px}table{border-collapse:collapse;width:100%}
+@media(max-width:900px){main{grid-template-columns:1fr}aside{position:static;grid-row:1}}
+</style>
+<main>
+<article lang="en"><p><img src="images/locate.png" alt="Which chest was it? Hover an item and press K to find it." /></p>
+
+<p><strong>Forge 1.18.2 / 1.19.2 / 1.20.1 · NeoForge 1.21.1 / 26.1 / 26.2 / 26.3 / 26.4</strong></p>
+
+<p>Looking for redstone? Hover over it in your inventory or a supported item browser and press <strong>K</strong>. The containers holding it light up in cyan for 15 seconds, even through walls.</p>
+
+<h2>Browse your storage</h2>
+
+<p>Craft a <strong>Range Terminal</strong>, hold it in either hand and right-click the air. You’ll see how much of each item you have in nearby storage.</p>
+
+<p><img src="images/terminal.png" alt="The Range Terminal displays item counts across nearby storage." /></p>
+
+<ul>
+  <li>Search by name, item ID, mod or tag. Try <code>@minecraft #logs</code> to find vanilla logs.</li>
+  <li>Filter by container category or click <strong>+</strong> to pick an exact block from your inventory. For example, you can search only trapped chests. You keep the sample.</li>
+  <li>Sort by quantity or name, resize the grid and switch between light and dark themes.</li>
+  <li>Left-click a result to highlight matching containers. Right-click to try opening the nearest one.</li>
+</ul>
+
+<p><img src="images/filter.png" alt="Pick a block from your inventory to filter by container type." /></p>
+
+<h2>Crafting recipe</h2>
+
+<table>
+  <thead>
+    <tr><th>Left</th><th>Center</th><th>Right</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Copper ingot</td><td>Amethyst shard</td><td>Copper ingot</td></tr>
+    <tr><td>Redstone dust</td><td>Compass</td><td>Redstone dust</td></tr>
+    <tr><td>Copper ingot</td><td>Ender pearl</td><td>Copper ingot</td></tr>
+  </tbody>
+</table>
+
+<h2>Controls</h2>
+
+<ul>
+  <li><strong>K</strong> highlights containers holding the hovered item.</li>
+  <li><strong>O</strong> tries to open the nearest matching container. Distance and access rules apply.</li>
+  <li><strong>G</strong> adjusts your search radius. You can also edit the radius directly in the terminal.</li>
+</ul>
+
+<h2>Search performance</h2>
+
+<p>Range Lens checks block entities in loaded chunks and skips ordinary blocks. Searches never load extra chunks. All players’ searches share a soft budget of <strong>1.5 ms per server tick</strong>. Large searches can take several ticks, with a progress message above the hotbar.</p>
+
+<p>The default radius is <strong>256 blocks</strong>. Server owners can change the limit with <code>maxRadius</code> in <code>rangelens-server.toml</code>.</p>
+
+<h2>Installation and compatibility</h2>
+
+<p>For multiplayer, install the matching build for your Minecraft version and loader on the <strong>client and server</strong>.</p>
+
+<ul>
+  <li><strong>JEI, REI and EMI</strong> let you use K and O directly on items in their browsers.</li>
+  <li><strong>Applied Energistics 2</strong> adds support for searching storage cells in nearby ME Drives and ME Chests.</li>
+</ul>
+
+<p>The Range Terminal works on its own. Integrations are optional and depend on the Minecraft version. EMI support is available on Forge 1.19.2, Forge 1.20.1 and NeoForge 1.21.1.</p>
+
+<p><strong>License</strong> · LGPL-3.0-only</p></article>
+<aside>
+<strong>CurseForge 图文发布</strong>
+<p>将 images 目录里的三张图上传到项目图库，再粘贴对应的图片直链。左侧使用本地图片预览。</p>
+<form>
+<label>locate.png<input required type="url" pattern="https://.+" placeholder="隔墙定位横幅"></label>
+<label>terminal.png<input required type="url" pattern="https://.+" placeholder="终端界面"></label>
+<label>filter.png<input required type="url" pattern="https://.+" placeholder="方块筛选"></label>
+<button>生成并复制 HTML</button>
+<textarea readonly aria-label="发布用 HTML"></textarea>
+<output aria-live="polite"></output>
+</form>
+</aside>
+</main>
+<script>
+const form=document.querySelector('form'), result=form.querySelector('textarea'),statusLine=form.querySelector('output');
+form.oninput=()=>{result.value='';statusLine.textContent=''};
+form.onsubmit=async event=>{
+ event.preventDefault();
+ const copy=document.querySelector('article').cloneNode(true);
+ copy.querySelectorAll('img').forEach((img,i)=>img.setAttribute('src',form.elements[i].value.trim()));
+ result.value=copy.innerHTML;
+ result.select();
+ try{await navigator.clipboard.writeText(result.value);statusLine.textContent='已复制，可粘贴到 HTML 编辑器。'}
+ catch{statusLine.textContent='浏览器未允许自动复制，请按 Ctrl+C。'}
+};
+</script>
+</html>
