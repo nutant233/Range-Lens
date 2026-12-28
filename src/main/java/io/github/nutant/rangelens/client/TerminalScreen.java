@@ -6,10 +6,8 @@ import io.github.nutant.rangelens.network.ContainerFilter;
 import io.github.nutant.rangelens.network.QueryMode;
 import io.github.nutant.rangelens.network.Result;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
-import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
@@ -18,6 +16,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.Locale;
@@ -104,11 +103,10 @@ final class TerminalScreen extends Screen {
         radius.setMaxLength(5);
         radius.setFilter(TerminalScreen::digits);
         radius.setValue(Integer.toString(RadiusSettings.radius()));
-        var hint = Tooltip.create(Component.translatable("screen.rangelens.apply_radius", maxRadius));
-        radius.setTooltip(hint);
-        addRenderableWidget(Button.builder(Component.literal("OK"), b -> applyRadius())
-                .bounds(right - 25, bottom + 2, 18, 15).tooltip(hint).build());
+        var hint = Component.translatable("screen.rangelens.apply_radius", maxRadius);
+        addRenderableWidget(new Button(right - 25, bottom + 2, 18, 15, Component.literal("OK"), b -> applyRadius(), (b, g, x, y) -> renderTooltip(g, hint, x, y)));
         setInitialFocus(search);
+        search.setFocus(true);
         updateList();
     }
 
@@ -131,8 +129,7 @@ final class TerminalScreen extends Screen {
     }
 
     private Button button(int x, int w, String caption, String hint, Button.OnPress action) {
-        return addRenderableWidget(Button.builder(Component.literal(caption), action)
-                .bounds(x, top - 41, w, 18).tooltip(Tooltip.create(text(hint))).build());
+        return addRenderableWidget(new Button(x, top - 41, w, 18, Component.literal(caption), action, (b, g, mx, my) -> renderTooltip(g, text(hint), mx, my)));
     }
 
     private void updateSort() {
@@ -255,6 +252,8 @@ final class TerminalScreen extends Screen {
         picking = false;
         if (button == 0 && radius.isMouseOver(x, y)) {
             setFocused(radius);
+            search.setFocus(false);
+            radius.setFocus(true);
             radius.moveCursorToEnd();
             radius.setHighlightPos(0);
             return true;
@@ -262,6 +261,8 @@ final class TerminalScreen extends Screen {
         if (button == 1 && search.isMouseOver(x, y)) {
             search.setValue("");
             setFocused(search);
+            radius.setFocus(false);
+            search.setFocus(true);
             return true;
         }
         if (button == 0) {
@@ -328,6 +329,8 @@ final class TerminalScreen extends Screen {
         if (radius.isFocused() && (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER)) {
             applyRadius();
             setFocused(search);
+            radius.setFocus(false);
+            search.setFocus(true);
             return true;
         }
         if (key == GLFW.GLFW_KEY_PAGE_DOWN || key == GLFW.GLFW_KEY_PAGE_UP) {
@@ -336,6 +339,8 @@ final class TerminalScreen extends Screen {
         }
         if (key == GLFW.GLFW_KEY_F && hasControlDown()) {
             setFocused(search);
+            radius.setFocus(false);
+            search.setFocus(true);
             search.moveCursorToEnd();
             search.setHighlightPos(0);
             return true;
@@ -343,16 +348,16 @@ final class TerminalScreen extends Screen {
         return super.keyPressed(key, scan, modifiers);
     }
 
-    private static void bevel(GuiGraphics g, int x, int y, int w, int h, int fill, boolean raised) {
+    private static void bevel(PoseStack g, int x, int y, int w, int h, int fill, boolean raised) {
         int bright = dark ? 0xff677482 : 0xffffffff;
         int shade = dark ? 0xff141920 : 0xff454545;
-        g.fill(x, y, x + w, y + h, raised ? shade : bright);
-        g.fill(x, y, x + w - 1, y + h - 1, raised ? bright : shade);
-        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, fill);
+        fill(g, x, y, x + w, y + h, raised ? shade : bright);
+        fill(g, x, y, x + w - 1, y + h - 1, raised ? bright : shade);
+        fill(g, x + 1, y + 1, x + w - 1, y + h - 1, fill);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+    public void render(PoseStack g, int mouseX, int mouseY, float partialTick) {
         renderBackground(g);
         int right = left + gridWidth + 14, bottom = top + gridHeight;
         int panel = dark ? 0xff353f4b : 0xffc6c6c6;
@@ -364,44 +369,44 @@ final class TerminalScreen extends Screen {
             bevel(g, left - 30, y, active ? 26 : 22, 22, active ? 0xff66d4c4 : tab == i ? 0xff99bdbd : panel, true);
             if (FILTERS[i] == ContainerFilter.CUSTOM) {
                 bevel(g, left - 28, y + 2, CELL, CELL, dark ? 0xff222b34 : 0xff777777, false);
-                if (sample.isEmpty()) g.drawCenteredString(font, "+", left - 19, y + 7, 0xff96ffee);
-                else g.renderItem(sample, left - 27, y + 3);
-            } else g.renderItem(ICONS[i], left - 27, y + 3);
+                if (sample.isEmpty()) drawCenteredString(g, font, "+", left - 19, y + 7, 0xff96ffee);
+                else itemRenderer.renderAndDecorateItem(sample, left - 27, y + 3);
+            } else itemRenderer.renderAndDecorateItem(ICONS[i], left - 27, y + 3);
         }
-        g.fill(left - 7, top - 47, right + 7, bottom + 19, 0xff14171b);
+        fill(g, left - 7, top - 47, right + 7, bottom + 19, 0xff14171b);
         bevel(g, left - 6, top - 46, gridWidth + 26, 64 + gridHeight, panel, true);
-        g.drawString(font, title, left, top - 36, ink, false);
+        font.draw(g, title, left, top - 36, ink);
         bevel(g, left, top - 21, gridWidth + 14, 18, 0xff222932, false);
-        if (search.isFocused()) g.fill(left + 1, top - 5, right - 1, top - 4, 0xff52cfbe);
-        if (query.isEmpty()) g.drawString(font, SEARCH, left + 9, top - 15, 0xff9baab7, false);
-        g.drawString(font, "?", right - 10, top - 16, 0xff90ded6, false);
-        g.drawString(font, RADIUS, right - 69 - font.width(RADIUS), bottom + 5, ink, false);
+        if (search.isFocused()) fill(g, left + 1, top - 5, right - 1, top - 4, 0xff52cfbe);
+        if (query.isEmpty()) font.draw(g, SEARCH, left + 9, top - 15, 0xff9baab7);
+        font.draw(g, "?", right - 10, top - 16, 0xff90ded6);
+        font.draw(g, RADIUS, right - 69 - font.width(RADIUS), bottom + 5, ink);
         bevel(g, right - 66, bottom + 2, 40, 15, 0xff222932, false);
-        if (radius.isFocused()) g.fill(right - 65, bottom + 15, right - 27, bottom + 16, 0xff52cfbe);
+        if (radius.isFocused()) fill(g, right - 65, bottom + 15, right - 27, bottom + 16, 0xff52cfbe);
         if (!picking) {
             bevel(g, right - 12, top, 12, gridHeight, dark ? 0xff202934 : 0xff858585, false);
             bevel(g, right - 11, handleY(), 10, handleHeight(), maxRow > 0 ? panel : dark ? 0xff414a55 : 0xffa7a7a7, true);
         }
-        g.drawString(font, footer, left, bottom + 5, ink, false);
-        for (int i = 0; i < 3; i++) g.fill(right + 2 - i * 3, bottom + 14, right + 4 - i * 3, bottom + 16 - i * 3, ink);
+        font.draw(g, footer, left, bottom + 5, ink);
+        for (int i = 0; i < 3; i++) fill(g, right + 2 - i * 3, bottom + 14, right + 4 - i * 3, bottom + 16 - i * 3, ink);
         if (picking) renderInventory(g, ink);
         else renderGrid(g, mouseX, mouseY);
         super.render(g, mouseX, mouseY, partialTick);
         if (picking) {
             var stack = inventoryAt(mouseX, mouseY);
-            if (!stack.isEmpty()) g.renderTooltip(font, stack, mouseX, mouseY);
+            if (!stack.isEmpty()) renderTooltip(g, stack, mouseX, mouseY);
             return;
         }
         var entry = hovered(mouseX, mouseY);
         if (entry != null) {
-            var lines = getTooltipFromItem(minecraft, entry.item.stack());
+            var lines = getTooltipFromItem(entry.item.stack());
             lines.add(entry.total());
             lines.add(ACTIONS);
-            g.renderComponentTooltip(font, lines, mouseX, mouseY);
-        } else if (tab >= 0) g.renderTooltip(font, labels[tab], mouseX, mouseY);
-        else if (onGrip(mouseX, mouseY)) g.renderTooltip(font, RESIZE, mouseX, mouseY);
+            renderComponentTooltip(g, lines, mouseX, mouseY);
+        } else if (tab >= 0) renderTooltip(g, labels[tab], mouseX, mouseY);
+        else if (onGrip(mouseX, mouseY)) renderTooltip(g, RESIZE, mouseX, mouseY);
         else if (mouseX >= right - 14 && mouseX < right && mouseY >= top - 21 && mouseY < top - 3)
-            g.renderTooltip(font, SYNTAX, mouseX, mouseY);
+            renderTooltip(g, SYNTAX, mouseX, mouseY);
     }
 
     @Override
@@ -409,34 +414,34 @@ final class TerminalScreen extends Screen {
         return picking || super.charTyped(codePoint, modifiers);
     }
 
-    private void renderInventory(GuiGraphics g, int ink) {
+    private void renderInventory(PoseStack g, int ink) {
         int startX = inventoryLeft(), startY = inventoryTop();
-        g.drawString(font, PICK, startX, startY - 14, ink, false);
+        font.draw(g, PICK, startX, startY - 14, ink);
         for (int i = 0; i < 36; i++) {
             int x = startX + i % 9 * CELL, y = startY + i / 9 * CELL;
             var stack = inventoryStack(i);
             boolean block = stack.getItem() instanceof BlockItem;
             bevel(g, x, y, CELL, CELL, block ? 0xff518d87 : dark ? 0xff222b34 : 0xff8b8b8b, false);
-            g.renderItem(stack, x + 1, y + 1);
+            itemRenderer.renderAndDecorateItem(stack, x + 1, y + 1);
         }
     }
 
-    private void renderGrid(GuiGraphics g, int mouseX, int mouseY) {
+    private void renderGrid(PoseStack g, int mouseX, int mouseY) {
         int first = row * cols;
         for (int i = 0; i < rows * cols; i++) {
             int x = left + i % cols * CELL, y = top + i / cols * CELL;
             bevel(g, x, y, CELL, CELL, dark ? 0xff222b34 : 0xff8b8b8b, false);
             if (first + i >= state.size()) continue;
             var entry = state.at(first + i);
-            g.renderItem(entry.item.stack(), x + 1, y + 1);
-            var pose = g.pose();
+            itemRenderer.renderAndDecorateItem(entry.item.stack(), x + 1, y + 1);
+            var pose = g;
             pose.pushPose();
             pose.translate(x + 17, y + 17, 200);
-            if (mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL) g.fill(-16, -16, 0, 0, 0x66ffffff);
+            if (mouseX >= x && mouseX < x + CELL && mouseY >= y && mouseY < y + CELL) fill(g, -16, -16, 0, 0, 0x66ffffff);
             if (entry.item.amount() > 1) {
                 String amount = entry.label();
                 if (amount.length() > 2) pose.scale(0.75f, 0.75f, 1);
-                g.drawString(font, amount, -font.width(amount), -font.lineHeight, 0xffffff);
+                font.drawShadow(g, amount, -font.width(amount), -font.lineHeight, 0xffffff);
             }
             pose.popPose();
         }

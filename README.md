@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-**Minecraft 1.20.1 · Forge · Java 17**
+**Minecraft 1.19.2 · Forge · Java 17**
 
 Forgot which chest holds your items? Hover over a matching item and press **K** to see nearby containers outlined in cyan, even through walls. Craft a Range Terminal to browse everything stored nearby.
 

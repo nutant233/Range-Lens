@@ -1,6 +1,5 @@
 package io.github.nutant.rangelens.client;
 
-import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
@@ -8,6 +7,7 @@ import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraftforge.fml.loading.FMLPaths;
 
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 
 import java.io.IOException;
@@ -58,10 +58,10 @@ final class RadiusSettings extends Screen {
                 selected = 1 + (int) Math.round(value * (maxRadius - 1));
             }
         }).active = maxRadius > 1;
-        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, button -> {
+        addRenderableWidget(new Button(x, y + 28, 220, 20, CommonComponents.GUI_DONE, button -> {
             save(selected);
             onClose();
-        }).bounds(x, y + 28, 220, 20).build());
+        }));
     }
 
     static void save(int selected) {
@@ -78,9 +78,9 @@ final class RadiusSettings extends Screen {
     }
 
     @Override
-    public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+    public void render(PoseStack graphics, int mouseX, int mouseY, float partialTick) {
         renderBackground(graphics);
-        graphics.drawCenteredString(font, title, width / 2, height / 2 - 34, 0xffffff);
+        drawCenteredString(graphics, font, title, width / 2, height / 2 - 34, 0xffffff);
         super.render(graphics, mouseX, mouseY, partialTick);
     }
 }

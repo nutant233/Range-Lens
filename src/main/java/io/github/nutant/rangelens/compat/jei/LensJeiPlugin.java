@@ -13,7 +13,7 @@ import mezz.jei.api.runtime.IJeiRuntime;
 @JeiPlugin
 public final class LensJeiPlugin implements IModPlugin {
 
-    private static final ResourceLocation ID = ResourceLocation.fromNamespaceAndPath(Lens.ID, "jei");
+    private static final ResourceLocation ID = new ResourceLocation(Lens.ID, "jei");
     private static IJeiRuntime runtime;
 
     @Override

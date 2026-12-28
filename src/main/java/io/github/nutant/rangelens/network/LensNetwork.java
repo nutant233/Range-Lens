@@ -16,7 +16,7 @@ public final class LensNetwork {
 
     private static final String VERSION = "4";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
-            ResourceLocation.fromNamespaceAndPath(Lens.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
+            new ResourceLocation(Lens.ID, "main"), () -> VERSION, VERSION::equals, VERSION::equals);
 
     private LensNetwork() {}
 

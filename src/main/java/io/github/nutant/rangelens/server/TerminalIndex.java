@@ -39,17 +39,13 @@ final class TerminalIndex {
             totals.put(stack, StoredItem.add(existing, amount));
             return;
         }
-        int size = tagBytes(stack);
+        int size = StoredItem.tagBytes(stack);
         if (totals.size() >= MAX_TYPES || size > StoredItem.MAX_TAG_BYTES || estimatedBytes + size > MAX_BYTES) {
             truncated = true;
             return;
         }
-        totals.put(stack.copyWithCount(1), amount);
+        totals.put(StoredItem.single(stack), amount);
         estimatedBytes += size;
-    }
-
-    private static int tagBytes(ItemStack stack) {
-        return stack.hasTag() ? stack.getTag().sizeInBytes() : 0;
     }
 
     boolean truncated() {
@@ -65,7 +61,7 @@ final class TerminalIndex {
         int bytes = 0;
         while (!totals.isEmpty() && page.size() < 128) {
             ItemStack stack = totals.firstKey();
-            int size = tagBytes(stack) + 16;
+            int size = StoredItem.tagBytes(stack) + 16;
             if (bytes + size > PAGE_BYTES && !page.isEmpty()) break;
             page.add(new StoredItem(stack, totals.removeFirstLong()));
             bytes += size;

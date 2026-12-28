@@ -33,7 +33,7 @@ public final class AeStorageSources extends StorageSources {
     @Override
     @Nullable
     public StorageCursor cursor(BlockEntity be, ItemStack target) {
-        if (!(be instanceof IChestOrDrive host)) return super.cursor(be, target);
+        if (!(be instanceof IChestOrDrive host) || !(be instanceof DriveBlockEntity || be instanceof ChestBlockEntity)) return super.cursor(be, target);
         if (host.getCellCount() == 0) return null;
         return new Disks(host, target.isEmpty() ? null : AEItemKey.of(target));
     }
@@ -62,15 +62,17 @@ public final class AeStorageSources extends StorageSources {
                 var entry = entries.next();
                 // AE2 uses value keys while the GTO fork uses reference keys.
                 long amount = entry instanceof Object2LongMap.Entry<?> standard ? standard.getLongValue() : ((Reference2LongMap.Entry<?>) entry).getLongValue();
-                if (amount > 0 && entry.getKey() instanceof AEItemKey item) sink.accept(item.getReadOnlyStack(), amount);
+                if (amount > 0 && entry.getKey() instanceof AEItemKey item) sink.accept(item.toStack(), amount);
             } else if (slot < host.getCellCount()) {
-                MEStorage cell = host.getOriginalCellInventory(slot++);
+                ItemStack disk = host instanceof DriveBlockEntity drive ? drive.getInternalInventory().getStackInSlot(slot) : ((ChestBlockEntity) host).getCell();
+                slot++;
+                MEStorage cell = appeng.api.storage.StorageCells.getCellInventory(disk, null);
                 if (cell != null) {
                     if (target == null) {
                         entries = cell.getAvailableStacks().iterator();
                     } else {
                         long amount = cell.extract(target, Long.MAX_VALUE, Actionable.SIMULATE, IActionSource.empty());
-                        if (amount > 0) sink.accept(target.getReadOnlyStack(), amount);
+                        if (amount > 0) sink.accept(target.toStack(), amount);
                     }
                 }
             }

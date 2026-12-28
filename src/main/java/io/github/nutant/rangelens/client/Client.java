@@ -44,7 +44,7 @@ public final class Client {
             if (mc.options.hideGui || mc.screen instanceof TerminalScreen) return;
             // Leave one line above Forge's action bar, including extra health rows.
             int actionBar = Math.max(68, Math.max(gui.leftHeight, gui.rightHeight) + 9);
-            graphics.drawCenteredString(mc.font, SEARCHING, width / 2, height - actionBar - 16, 0x55FFFF);
+            net.minecraft.client.gui.GuiComponent.drawCenteredString(graphics, mc.font, SEARCHING, width / 2, height - actionBar - 16, 0x55FFFF);
         });
     }
 
@@ -85,7 +85,7 @@ public final class Client {
     static void request(QueryMode mode, ItemStack stack, ContainerFilter filter, Block block) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || stack.isEmpty()) return;
-        ItemStack target = stack.copyWithCount(1);
+        ItemStack target = io.github.nutant.rangelens.network.StoredItem.single(stack);
         if (mc.screen != null) mc.screen.onClose();
         if (mc.screen != null) mc.setScreen(null);
         Highlights.clear();

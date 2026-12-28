@@ -1,7 +1,6 @@
 package io.github.nutant.rangelens.compat.rei;
 
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.world.item.ItemStack;
 
 import me.shedaniel.math.Point;
@@ -14,7 +13,8 @@ public final class ReiHover {
     private ReiHover() {}
 
     public static boolean typing() {
-        return REIRuntime.getInstance().getSearchTextField() instanceof GuiEventListener field && field.isFocused();
+        var field = REIRuntime.getInstance().getSearchTextField();
+        return field != null && field.isFocused();
     }
 
     public static ItemStack hovered(Minecraft mc) {
