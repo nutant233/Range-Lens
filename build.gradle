@@ -44,8 +44,8 @@ dependencies {
     compileOnly "maven.modrinth:jei:${jei_version}@jar"
     compileOnly "maven.modrinth:rei:${rei_version}@jar"
     compileOnly "maven.modrinth:cloth-config:${cloth_config_version}@jar"
-    compileOnly "maven.modrinth:ae2:${ae2_version}@jar"
     compileOnly "maven.modrinth:architectury-api:${architectury_api_version}@jar"
+    compileOnly "maven.modrinth:ae2:${ae2_version}@jar"
 
     def lombok = "org.projectlombok:lombok:${lombok_version}"
     compileOnly lombok

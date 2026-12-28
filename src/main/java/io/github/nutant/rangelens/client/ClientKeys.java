@@ -62,7 +62,7 @@ final class ClientKeys {
             if (mc.gui.screen() instanceof RadiusSettings || mc.gui.screen() instanceof TerminalScreen || mc.gui.screen().getFocused() instanceof EditBox box && box.canConsumeInput()) return ItemStack.EMPTY;
             if (JEI && LensJeiPlugin.typing() || REI && ReiHover.typing()) return ItemStack.EMPTY;
             if (mc.gui.screen() instanceof AbstractContainerScreen<?> container) {
-                var slot = container.getHoveredSlot();
+                var slot = container.getRawHoveredSlot();
                 if (slot != null) {
                     ItemStack stack = slot.getItem();
                     if (!stack.isEmpty()) return stack;

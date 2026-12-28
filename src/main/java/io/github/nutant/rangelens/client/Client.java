@@ -14,8 +14,8 @@ import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
-import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
-import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaHudLayers;
 import net.neoforged.neoforge.common.NeoForge;
 
 public final class Client {
@@ -37,8 +37,8 @@ public final class Client {
         bus.addListener(Client::logout);
     }
 
-    private static void registerOverlays(RegisterGuiLayersEvent event) {
-        event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, net.minecraft.resources.Identifier.fromNamespaceAndPath("rangelens", "searching"), (graphics, partialTick) -> {
+    private static void registerOverlays(RegisterHudLayersEvent event) {
+        event.registerAbove(VanillaHudLayers.OVERLAY_MESSAGE, net.minecraft.resources.Identifier.fromNamespaceAndPath("rangelens", "searching"), graphics -> {
             if (pending == null) return;
             Minecraft mc = Minecraft.getInstance();
             var gui = mc.gui.hud;

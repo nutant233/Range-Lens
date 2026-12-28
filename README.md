@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-**Minecraft 26.3 · NeoForge · Java 25**
+**Minecraft 26.4 · NeoForge · Java 25**
 
 Forgot which chest holds your items? Hover over a matching item and press **K** to see nearby containers outlined in cyan, even through walls. Craft a Range Terminal to browse everything stored nearby.
 

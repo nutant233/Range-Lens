@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -66,8 +65,8 @@ final class TerminalScreen extends Screen {
 
     @Override
     protected void init() {
-        cols = Mth.clamp(preferredColumns, 9, Math.max(9, (width - 60) / CELL));
-        rows = Mth.clamp(preferredRows, 5, Math.max(5, (height - 76) / CELL));
+        cols = Math.clamp(preferredColumns, 9, Math.max(9, (width - 60) / CELL));
+        rows = Math.clamp(preferredRows, 5, Math.max(5, (height - 76) / CELL));
         tabStep = rows == 5 ? 22 : 24;
         gridWidth = cols * CELL;
         gridHeight = rows * CELL;
@@ -128,7 +127,7 @@ final class TerminalScreen extends Screen {
 
     private void applyRadius() {
         int previous = RadiusSettings.radius();
-        int value = radius.getValue().isEmpty() ? previous : Mth.clamp(Integer.parseInt(radius.getValue()), 1, maxRadius);
+        int value = radius.getValue().isEmpty() ? previous : Math.clamp(Integer.parseInt(radius.getValue()), 1, maxRadius);
         radius.setValue(Integer.toString(value));
         if (value != previous) {
             RadiusSettings.save(value);
@@ -218,7 +217,7 @@ final class TerminalScreen extends Screen {
     }
 
     private void scrollTo(double y) {
-        row = Mth.clamp((int) Math.round((y - top - dragOffset) * maxRow / (gridHeight - handleHeight())), 0, maxRow);
+        row = Math.clamp((int) Math.round((y - top - dragOffset) * maxRow / (gridHeight - handleHeight())), 0, maxRow);
     }
 
     @Override
@@ -290,8 +289,8 @@ final class TerminalScreen extends Screen {
     public boolean mouseDragged(net.minecraft.client.input.MouseButtonEvent event, double dx, double dy) {
         double x = event.x(), y = event.y();
         if (resizing) {
-            int c = Mth.clamp((int) Math.round((2 * x - width - 36) / CELL), 9, Math.max(9, (width - 60) / CELL));
-            int r = Mth.clamp((int) Math.round((2 * y - height - 46) / CELL), 5, Math.max(5, (height - 76) / CELL));
+            int c = Math.clamp((int) Math.round((2 * x - width - 36) / CELL), 9, Math.max(9, (width - 60) / CELL));
+            int r = Math.clamp((int) Math.round((2 * y - height - 46) / CELL), 5, Math.max(5, (height - 76) / CELL));
             if (c != cols || r != rows) {
                 preferredColumns = c;
                 preferredRows = r;
@@ -318,7 +317,7 @@ final class TerminalScreen extends Screen {
     @Override
     public boolean mouseScrolled(double x, double y, double horizontal, double delta) {
         if (picking) return true;
-        row = Mth.clamp(row - (int) Math.signum(delta), 0, maxRow);
+        row = Math.clamp(row - (int) Math.signum(delta), 0, maxRow);
         return true;
     }
 
@@ -335,7 +334,7 @@ final class TerminalScreen extends Screen {
             return true;
         }
         if (key == InputConstants.KEY_PAGEDOWN || key == InputConstants.KEY_PAGEUP) {
-            row = Mth.clamp(row + (key == InputConstants.KEY_PAGEDOWN ? rows : -rows), 0, maxRow);
+            row = Math.clamp(row + (key == InputConstants.KEY_PAGEDOWN ? rows : -rows), 0, maxRow);
             return true;
         }
         if (key == InputConstants.KEY_F && event.hasControlDownWithQuirk()) {
@@ -356,7 +355,8 @@ final class TerminalScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float partialTick) {
+    public void extractRenderState(GuiGraphicsExtractor g) {
+        int mouseX = g.mouseX(), mouseY = g.mouseY();
         int right = left + gridWidth + 14, bottom = top + gridHeight;
         int panel = dark ? 0xff353f4b : 0xffc6c6c6;
         int ink = dark ? 0xffe2edf4 : 0xff303030;
@@ -389,7 +389,7 @@ final class TerminalScreen extends Screen {
         for (int i = 0; i < 3; i++) g.fill(right + 2 - i * 3, bottom + 14, right + 4 - i * 3, bottom + 16 - i * 3, ink);
         if (picking) renderInventory(g, ink);
         else renderGrid(g, mouseX, mouseY);
-        super.extractRenderState(g, mouseX, mouseY, partialTick);
+        super.extractRenderState(g);
         if (picking) {
             var stack = inventoryAt(mouseX, mouseY);
             if (!stack.isEmpty()) g.setTooltipForNextFrame(font, stack, mouseX, mouseY);

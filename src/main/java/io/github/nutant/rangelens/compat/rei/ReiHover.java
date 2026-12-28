@@ -19,8 +19,7 @@ public final class ReiHover {
 
     public static ItemStack hovered(Minecraft mc) {
         var window = mc.getWindow();
-        var mouse = new Point(mc.mouseHandler.xpos() * window.getGuiScaledWidth() / window.getScreenWidth(),
-                mc.mouseHandler.ypos() * window.getGuiScaledHeight() / window.getScreenHeight());
+        var mouse = new Point(mc.mouseHandler.getScaledXPos(window), mc.mouseHandler.getScaledYPos(window));
         var runtime = REIRuntime.getInstance();
         var overlay = runtime.getOverlay().orElse(null);
         if (overlay != null && runtime.isOverlayVisible()) {
