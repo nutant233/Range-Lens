@@ -1,0 +1,139 @@
+plugins {
+    id 'eclipse'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+    id 'com.diffplug.spotless' version "${spotless_version}"
+}
+
+group = mod_group_id
+version = mod_version
+
+base {
+    archivesName = mod_id
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(java_toolchain)
+}
+
+minecraft {
+    mappings channel: mapping_channel, version: mapping_version
+    copyIdeResources = true
+    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
+
+    runs {
+        configureEach {
+            workingDirectory project.file('run')
+            property 'forge.logging.markers', 'REGISTRIES'
+            property 'forge.logging.console.level', 'debug'
+            mods {
+                "${mod_id}" {
+                    source sourceSets.main
+                }
+            }
+        }
+        client {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+        server {
+            property 'forge.enabledGameTestNamespaces', mod_id
+            args '--nogui'
+        }
+        gameTestServer {
+            property 'forge.enabledGameTestNamespaces', mod_id
+        }
+        data {
+            workingDirectory project.file('run')
+            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
+        }
+    }
+}
+
+repositories {
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.blamejared.com/' } }
+        filter { includeGroup 'mezz.jei' }
+    }
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.shedaniel.me/' } }
+        filter {
+            includeGroup 'me.shedaniel'
+            includeGroup 'me.shedaniel.cloth'
+        }
+    }
+    mavenCentral()
+    maven { url = 'https://modmaven.dev/' }
+    maven { url = 'https://api.modrinth.com/maven' }
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+    compileOnly(findProperty('aeJar') ? files(property('aeJar')) : "appeng:appliedenergistics2-forge:${ae2_version}@jar")
+    compileOnly(findProperty('emiJar') ? files(property('emiJar')) : "maven.modrinth:emi:${emi_version}@jar")
+
+    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}@jar"
+    compileOnly "me.shedaniel:RoughlyEnoughItems-api-forge:${rei_version}@jar"
+    compileOnly "me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}@jar"
+
+    def lombok = "org.projectlombok:lombok:${lombok_version}"
+    compileOnly lombok
+    annotationProcessor lombok
+    testCompileOnly lombok
+    testAnnotationProcessor lombok
+    testImplementation "junit:junit:${junit_version}"
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+processResources {
+    def replaceProperties = [
+            mod_id: mod_id,
+            mod_name: mod_name,
+            mod_version: mod_version,
+            mod_license: mod_license,
+            mod_authors: mod_authors,
+            mod_description: mod_description,
+            loader_version_range: loader_version_range,
+            minecraft_version_range: minecraft_version_range
+    ]
+    inputs.properties replaceProperties
+    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+        expand replaceProperties
+    }
+}
+
+jar {
+    from('LICENSE.txt') { into 'META-INF' }
+    manifest.attributes([
+            'Specification-Title': mod_name,
+            'Specification-Vendor': mod_authors,
+            'Specification-Version': '1',
+            'Implementation-Title': mod_name,
+            'Implementation-Version': mod_version,
+            'Implementation-Vendor': mod_authors
+    ])
+    finalizedBy 'reobfJar'
+}
+
+spotless {
+    encoding 'UTF-8'
+    java {
+        target 'src/main/java/**/*.java', 'src/test/java/**/*.java'
+        toggleOffOn()
+        importOrderFile(file('gradle/spotless/spotless.importorder'))
+        removeUnusedImports('cleanthat-javaparser-unnecessaryimport')
+        endWithNewline()
+        eclipse('4.31').configFile(file('gradle/spotless/spotless.eclipseformat.xml'))
+    }
+    json {
+        target 'src/*/resources/**/*.json', 'src/*/resources/**/*.mcmeta'
+        targetExclude 'src/generated/resources/**'
+        biome()
+        trimTrailingWhitespace()
+        leadingTabsToSpaces(2)
+        endWithNewline()
+    }
+}

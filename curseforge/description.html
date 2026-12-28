@@ -1,0 +1,56 @@
+<h1>Range Lens</h1>
+
+<p><strong>Minecraft 1.20.1 · Forge · Java 17</strong></p>
+
+<p>You need a stack of redstone. You know you have one somewhere. Hover over redstone in your inventory or in JEI, REI or EMI and press <strong>K</strong>. The containers holding it light up in cyan for 15 seconds, even through walls.</p>
+
+<h2>Browse your storage</h2>
+
+<p>Craft a <strong>Range Terminal</strong>, hold it in either hand and right-click the air. You’ll see how much of each item you have in nearby storage.</p>
+
+<ul>
+  <li>Search by name, item ID, mod or tag. Try <code>@minecraft #logs</code> to find vanilla logs.</li>
+  <li>Filter by container category or click <strong>+</strong> to pick an exact block from your inventory. For example, you can search only trapped chests. You keep the sample.</li>
+  <li>Sort by quantity or name, resize the grid and switch between light and dark themes.</li>
+  <li>Left-click a result to highlight matching containers. Right-click to try opening the nearest one.</li>
+</ul>
+
+<h2>Crafting recipe</h2>
+
+<table>
+  <thead>
+    <tr><th>Left</th><th>Center</th><th>Right</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Copper ingot</td><td>Amethyst shard</td><td>Copper ingot</td></tr>
+    <tr><td>Redstone dust</td><td>Compass</td><td>Redstone dust</td></tr>
+    <tr><td>Copper ingot</td><td>Ender pearl</td><td>Copper ingot</td></tr>
+  </tbody>
+</table>
+
+<h2>Controls</h2>
+
+<ul>
+  <li><strong>K</strong> highlights containers holding the hovered item.</li>
+  <li><strong>O</strong> tries to open the nearest matching container. Distance and access rules apply.</li>
+  <li><strong>G</strong> adjusts your search radius. You can also edit the radius directly in the terminal.</li>
+</ul>
+
+<h2>Search performance</h2>
+
+<p>Range Lens checks block entities in loaded chunks and skips ordinary blocks. Searches never load extra chunks. All players’ searches share a soft budget of <strong>1.5 ms per server tick</strong>. Large searches can take several ticks, with a progress message above the hotbar.</p>
+
+<p>The default radius is <strong>256 blocks</strong>. Server owners can change the limit with <code>maxRadius</code> in the world's <code>serverconfig/rangelens-server.toml</code>.</p>
+
+<h2>Installation and compatibility</h2>
+
+<p>For multiplayer, install the same version on the <strong>client and server</strong>.</p>
+
+<ul>
+  <li><strong>JEI, REI and EMI</strong> let you use K and O directly on items in their browsers.</li>
+  <li><strong>Applied Energistics 2</strong> adds support for searching storage cells in nearby ME Drives and ME Chests.</li>
+</ul>
+
+<p>All integrations are optional. The Range Terminal works on its own.</p>
+
+<p><strong>License</strong> · LGPL-3.0-only</p>
