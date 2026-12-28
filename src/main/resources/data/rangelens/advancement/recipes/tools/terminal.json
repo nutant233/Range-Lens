@@ -14,7 +14,7 @@
     "has_the_recipe": {
       "trigger": "minecraft:recipe_unlocked",
       "conditions": {
-        "recipes": "rangelens:terminal"
+        "recipe": "rangelens:terminal"
       }
     }
   },

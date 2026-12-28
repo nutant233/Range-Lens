@@ -1,6 +1,6 @@
 ![Which chest was it? Hover an item and press K to find it.](images/locate.png)
 
-**Minecraft 26.3 · NeoForge · Java 25**
+**Minecraft 26.2 · NeoForge · Java 25**
 
 You need a stack of redstone. You know you have one somewhere. Hover over redstone in your inventory or in JEI or REI and press **K**. The containers holding it light up in cyan for 15 seconds, even through walls.
 
