@@ -23,15 +23,23 @@ public final class LensNetwork {
     public static void register(BiConsumer<ServerPlayer, Request> submit) {
         CHANNEL.messageBuilder(Request.class, 0, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(Request::write).decoder(Request::read)
-                .consumerMainThread((packet, context) -> {
-                    ServerPlayer player = context.get().getSender();
-                    if (player == null) return;
-                    if (packet.valid(player)) submit.accept(player, packet);
-                    else reply(player, Result.empty(packet));
+                .consumer((packet, context) -> {
+                    var ctx = context.get();
+                    ctx.enqueueWork(() -> {
+                        ServerPlayer player = ctx.getSender();
+                        if (player == null) return;
+                        if (packet.valid(player)) submit.accept(player, packet);
+                        else reply(player, Result.empty(packet));
+                    });
+                    ctx.setPacketHandled(true);
                 }).add();
         CHANNEL.messageBuilder(Result.class, 1, NetworkDirection.PLAY_TO_CLIENT)
                 .encoder(Result::write).decoder(Result::read)
-                .consumerMainThread((packet, context) -> Client.receive(packet)).add();
+                .consumer((packet, context) -> {
+                    var ctx = context.get();
+                    ctx.enqueueWork(() -> Client.receive(packet));
+                    ctx.setPacketHandled(true);
+                }).add();
     }
 
     public static void send(Request request) {

@@ -2,7 +2,7 @@
 
 [简体中文](README.zh-CN.md)
 
-**Minecraft 1.19.2 · Forge · Java 17**
+**Minecraft 1.18.2 · Forge · Java 17**
 
 Forgot which chest holds your items? Hover over a matching item and press **K** to see nearby containers outlined in cyan, even through walls. Craft a Range Terminal to browse everything stored nearby.
 
@@ -55,7 +55,7 @@ Valid limits range from 1 to 32767 blocks. After increasing the limit, press **G
 ## Optional integrations
 
 - **Applied Energistics 2** adds storage cells in nearby ME Drives and ME Chests to searches. The terminal also works without AE2.
-- **EMI, JEI and REI** support **K** and **O** on hovered items. The shortcuts stay inactive while you type in the browser's search field.
+- **JEI and REI** support **K** and **O** on hovered items. The shortcuts stay inactive while you type in the browser's search field.
 
 ## License
 

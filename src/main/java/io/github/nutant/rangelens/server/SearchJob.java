@@ -5,7 +5,6 @@ import io.github.nutant.rangelens.storage.StorageCursor;
 import io.github.nutant.rangelens.storage.StorageSources;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -118,6 +117,6 @@ final class SearchJob implements ObjLongConsumer<ItemStack> {
     }
 
     private void message(String key) {
-        player().displayClientMessage(Component.translatable(key), false);
+        player().displayClientMessage(new net.minecraft.network.chat.TranslatableComponent(key), false);
     }
 }

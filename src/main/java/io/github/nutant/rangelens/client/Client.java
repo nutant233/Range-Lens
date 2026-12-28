@@ -12,15 +12,15 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
+import net.minecraftforge.client.gui.ForgeIngameGui;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 public final class Client {
 
-    private static final Component SEARCHING = Component.translatable("screen.rangelens.loading");
+    private static final Component SEARCHING = new net.minecraft.network.chat.TranslatableComponent("screen.rangelens.loading");
     private static int sequence;
     private static QueryMode pending;
     private static ClientLevel level;
@@ -28,7 +28,6 @@ public final class Client {
     private Client() {}
 
     public static void init(IEventBus modBus) {
-        modBus.addListener(ClientKeys::register);
         modBus.addListener(Client::registerOverlays);
         IEventBus bus = MinecraftForge.EVENT_BUS;
         bus.addListener(ClientKeys::keyPressed);
@@ -37,14 +36,17 @@ public final class Client {
         bus.addListener(Client::logout);
     }
 
-    private static void registerOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAbove(VanillaGuiOverlay.RECORD_OVERLAY.id(), "searching", (gui, graphics, partialTick, width, height) -> {
-            if (pending == null) return;
-            Minecraft mc = gui.getMinecraft();
-            if (mc.options.hideGui || mc.screen instanceof TerminalScreen) return;
-            // Leave one line above Forge's action bar, including extra health rows.
-            int actionBar = Math.max(68, Math.max(gui.leftHeight, gui.rightHeight) + 9);
-            net.minecraft.client.gui.GuiComponent.drawCenteredString(graphics, mc.font, SEARCHING, width / 2, height - actionBar - 16, 0x55FFFF);
+    private static void registerOverlays(FMLClientSetupEvent event) {
+        event.enqueueWork(() -> {
+            ClientKeys.register();
+            net.minecraftforge.client.gui.OverlayRegistry.registerOverlayAbove(ForgeIngameGui.RECORD_OVERLAY_ELEMENT, "searching", (gui, graphics, partialTick, width, height) -> {
+                if (pending == null) return;
+                Minecraft mc = Minecraft.getInstance();
+                if (mc.options.hideGui || mc.screen instanceof TerminalScreen) return;
+                // Leave one line above Forge's action bar, including extra health rows.
+                int actionBar = Math.max(68, Math.max(gui.left_height, gui.right_height) + 9);
+                net.minecraft.client.gui.GuiComponent.drawCenteredString(graphics, mc.font, SEARCHING, width / 2, height - actionBar - 16, 0x55FFFF);
+            });
         });
     }
 
@@ -59,7 +61,7 @@ public final class Client {
         Highlights.expire();
     }
 
-    private static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+    private static void logout(ClientPlayerNetworkEvent.LoggedOutEvent event) {
         clear();
     }
 

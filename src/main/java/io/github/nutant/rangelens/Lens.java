@@ -19,10 +19,11 @@ public final class Lens {
 
     public static final String ID = "rangelens";
 
+    public static final int DEFAULT_RADIUS = 256;
     // ChunkRange sums two squared distances using signed ints.
     public static final ForgeConfigSpec.IntValue MAX_RADIUS = new ForgeConfigSpec.Builder()
             .comment("Maximum search radius in blocks. Only loaded chunks are searched.")
-            .defineInRange("maxRadius", 256, 1, 32767);
+            .defineInRange("maxRadius", DEFAULT_RADIUS, 1, 32767);
     static final ForgeConfigSpec SERVER_CONFIG = MAX_RADIUS.next().build();
 
     public Lens() {

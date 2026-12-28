@@ -131,7 +131,7 @@ final class TerminalState {
         }
 
         Component total() {
-            if (total == null) total = Component.translatable("screen.rangelens.total", item.amount());
+            if (total == null) total = new net.minecraft.network.chat.TranslatableComponent("screen.rangelens.total", item.amount());
             return total;
         }
 

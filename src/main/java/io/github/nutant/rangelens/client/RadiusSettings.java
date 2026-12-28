@@ -25,7 +25,7 @@ final class RadiusSettings extends Screen {
     private int selected = Math.min(radius, maxRadius);
 
     RadiusSettings() {
-        super(Component.translatable("key.rangelens.radius"));
+        super(new net.minecraft.network.chat.TranslatableComponent("key.rangelens.radius"));
     }
 
     static int radius() {
@@ -40,7 +40,7 @@ final class RadiusSettings extends Screen {
                 LogUtils.getLogger().warn("Cannot read Range Lens radius", e);
             }
         }
-        return MAX_RADIUS.getDefault();
+        return io.github.nutant.rangelens.Lens.DEFAULT_RADIUS;
     }
 
     @Override
@@ -74,7 +74,7 @@ final class RadiusSettings extends Screen {
     }
 
     private Component label() {
-        return Component.translatable("screen.rangelens.radius", selected);
+        return new net.minecraft.network.chat.TranslatableComponent("screen.rangelens.radius", selected);
     }
 
     @Override

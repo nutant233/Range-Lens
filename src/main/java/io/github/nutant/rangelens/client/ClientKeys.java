@@ -9,7 +9,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.world.item.ItemStack;
-import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
+import net.minecraftforge.client.ClientRegistry;
 import net.minecraftforge.client.event.ScreenEvent;
 import net.minecraftforge.fml.ModList;
 
@@ -17,7 +17,6 @@ import org.lwjgl.glfw.GLFW;
 
 final class ClientKeys {
 
-    private static final boolean EMI = ModList.get().isLoaded("emi");
     private static final boolean JEI = ModList.get().isLoaded("jei");
     private static final boolean REI = ModList.get().isLoaded("roughlyenoughitems");
     private static final KeyMapping LOCATE = key("locate", GLFW.GLFW_KEY_K);
@@ -28,10 +27,10 @@ final class ClientKeys {
         return new KeyMapping("key.rangelens." + name, code, "key.categories.rangelens");
     }
 
-    static void register(RegisterKeyMappingsEvent event) {
-        event.register(LOCATE);
-        event.register(OPEN);
-        event.register(SETTINGS);
+    static void register() {
+        ClientRegistry.registerKeyBinding(LOCATE);
+        ClientRegistry.registerKeyBinding(OPEN);
+        ClientRegistry.registerKeyBinding(SETTINGS);
     }
 
     static void tick(Minecraft mc) {
@@ -46,7 +45,7 @@ final class ClientKeys {
         }
     }
 
-    static void keyPressed(ScreenEvent.KeyPressed.Pre event) {
+    static void keyPressed(ScreenEvent.KeyboardKeyPressedEvent.Pre event) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         boolean locate = LOCATE.matches(event.getKeyCode(), event.getScanCode());
@@ -60,17 +59,13 @@ final class ClientKeys {
     private static ItemStack hovered(Minecraft mc) {
         if (mc.screen != null) {
             if (mc.screen instanceof RadiusSettings || mc.screen instanceof TerminalScreen || mc.screen.getFocused() instanceof EditBox box && box.canConsumeInput()) return ItemStack.EMPTY;
-            if (EMI && EmiHover.typing() || JEI && LensJeiPlugin.typing() || REI && ReiHover.typing()) return ItemStack.EMPTY;
+            if (JEI && LensJeiPlugin.typing() || REI && ReiHover.typing()) return ItemStack.EMPTY;
             if (mc.screen instanceof AbstractContainerScreen<?> container) {
                 var slot = container.getSlotUnderMouse();
                 if (slot != null) {
                     ItemStack stack = slot.getItem();
                     if (!stack.isEmpty()) return stack;
                 }
-            }
-            if (EMI) {
-                ItemStack stack = EmiHover.stack();
-                if (!stack.isEmpty()) return stack;
             }
             if (JEI) {
                 ItemStack stack = LensJeiPlugin.hovered();
@@ -79,18 +74,5 @@ final class ClientKeys {
             if (REI) return ReiHover.hovered(mc);
         }
         return ItemStack.EMPTY;
-    }
-
-    // Keep all references to the optional API in a separately loaded class.
-    private static final class EmiHover {
-
-        static boolean typing() {
-            return dev.emi.emi.api.EmiApi.isSearchFocused();
-        }
-
-        static ItemStack stack() {
-            var variants = dev.emi.emi.api.EmiApi.getHoveredStack(true).getStack().getEmiStacks();
-            return variants.isEmpty() ? ItemStack.EMPTY : variants.get(0).getItemStack();
-        }
     }
 }

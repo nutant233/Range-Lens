@@ -6,8 +6,8 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.fml.ModList;
+import net.minecraftforge.items.CapabilityItemHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.wrapper.InvWrapper;
 
@@ -30,7 +30,7 @@ public class StorageSources {
     @Nullable
     public StorageCursor cursor(BlockEntity be, ItemStack target) {
         // Each physical half appears in the chunk scan. Forge's combined capability would count both twice.
-        IItemHandler handler = be instanceof ChestBlockEntity chest ? new InvWrapper(chest) : be.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        IItemHandler handler = be instanceof ChestBlockEntity chest ? new InvWrapper(chest) : be.getCapability(CapabilityItemHandler.ITEM_HANDLER_CAPABILITY).orElse(null);
         return handler == null ? null : new Slots(handler, target);
     }
 

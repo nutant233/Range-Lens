@@ -3,7 +3,6 @@ package io.github.nutant.rangelens.server;
 import io.github.nutant.rangelens.storage.StorageSources;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.world.Container;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.SimpleMenuProvider;
@@ -39,7 +38,7 @@ final class ContainerOpener {
         }
         var type = target.getType();
         if (provider == null || !player.getServer().isSingleplayerOwner(player.getGameProfile()) || (type != BlockEntityType.CHEST && type != BlockEntityType.BARREL && type != BlockEntityType.TRAPPED_CHEST)) {
-            player.displayClientMessage(Component.translatable("rangelens.approach"), true);
+            player.displayClientMessage(new net.minecraft.network.chat.TranslatableComponent("rangelens.approach"), true);
             return;
         }
         // Preserve the vanilla provider's lock and double-chest checks before extending the reach.

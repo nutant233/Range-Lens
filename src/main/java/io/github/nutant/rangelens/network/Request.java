@@ -23,7 +23,7 @@ public record Request(int id, QueryMode mode, int radius, ContainerFilter filter
         QueryMode mode = buffer.readEnum(QueryMode.class);
         int radius = buffer.readVarInt();
         ContainerFilter filter = buffer.readEnum(ContainerFilter.class);
-        Block block = filter == ContainerFilter.CUSTOM ? buffer.readById(Registry.BLOCK) : null;
+        Block block = filter == ContainerFilter.CUSTOM ? Registry.BLOCK.byId(buffer.readVarInt()) : null;
         return new Request(id, mode, radius, filter, block, buffer.readItem());
     }
 
@@ -32,7 +32,7 @@ public record Request(int id, QueryMode mode, int radius, ContainerFilter filter
         buffer.writeEnum(mode);
         buffer.writeVarInt(radius);
         buffer.writeEnum(filter);
-        if (filter == ContainerFilter.CUSTOM) buffer.writeId(Registry.BLOCK, block);
+        if (filter == ContainerFilter.CUSTOM) buffer.writeVarInt(Registry.BLOCK.getId(block));
         buffer.writeItem(stack);
     }
 }

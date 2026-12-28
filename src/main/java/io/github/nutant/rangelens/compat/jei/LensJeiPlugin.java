@@ -26,11 +26,6 @@ public final class LensJeiPlugin implements IModPlugin {
         runtime = jeiRuntime;
     }
 
-    @Override
-    public void onRuntimeUnavailable() {
-        runtime = null;
-    }
-
     public static boolean typing() {
         return runtime != null && runtime.getIngredientListOverlay().hasKeyboardFocus();
     }
@@ -41,6 +36,7 @@ public final class LensJeiPlugin implements IModPlugin {
         if (stack != null) return stack;
         stack = runtime.getBookmarkOverlay().getIngredientUnderMouse(VanillaTypes.ITEM_STACK);
         if (stack != null) return stack;
-        return runtime.getRecipesGui().getIngredientUnderMouse(VanillaTypes.ITEM_STACK).orElse(ItemStack.EMPTY);
+        stack = runtime.getRecipesGui().getIngredientUnderMouse(VanillaTypes.ITEM_STACK);
+        return stack == null ? ItemStack.EMPTY : stack;
     }
 }

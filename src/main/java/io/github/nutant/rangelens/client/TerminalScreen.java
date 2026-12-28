@@ -60,7 +60,7 @@ final class TerminalScreen extends Screen {
     }
 
     private static Component text(String key) {
-        return Component.translatable("screen.rangelens." + key);
+        return new net.minecraft.network.chat.TranslatableComponent("screen.rangelens." + key);
     }
 
     @Override
@@ -84,7 +84,7 @@ final class TerminalScreen extends Screen {
         button(right - 61, 19, "R", "refresh", b -> reload(filter));
         button(right - 40, 19, dark ? "\u2600" : "\u263e", "theme", b -> {
             dark = !dark;
-            b.setMessage(Component.literal(dark ? "\u2600" : "\u263e"));
+            b.setMessage(new net.minecraft.network.chat.TextComponent(dark ? "\u2600" : "\u263e"));
         });
         button(right - 19, 19, "\u00d7", "close", b -> onClose());
         search = addRenderableWidget(new EditBox(font, left + 4, top - 15, gridWidth - 5, 12, SEARCH));
@@ -103,8 +103,8 @@ final class TerminalScreen extends Screen {
         radius.setMaxLength(5);
         radius.setFilter(TerminalScreen::digits);
         radius.setValue(Integer.toString(RadiusSettings.radius()));
-        var hint = Component.translatable("screen.rangelens.apply_radius", maxRadius);
-        addRenderableWidget(new Button(right - 25, bottom + 2, 18, 15, Component.literal("OK"), b -> applyRadius(), (b, g, x, y) -> renderTooltip(g, hint, x, y)));
+        var hint = new net.minecraft.network.chat.TranslatableComponent("screen.rangelens.apply_radius", maxRadius);
+        addRenderableWidget(new Button(right - 25, bottom + 2, 18, 15, new net.minecraft.network.chat.TextComponent("OK"), b -> applyRadius(), (b, g, x, y) -> renderTooltip(g, hint, x, y)));
         setInitialFocus(search);
         search.setFocus(true);
         updateList();
@@ -129,11 +129,11 @@ final class TerminalScreen extends Screen {
     }
 
     private Button button(int x, int w, String caption, String hint, Button.OnPress action) {
-        return addRenderableWidget(new Button(x, top - 41, w, 18, Component.literal(caption), action, (b, g, mx, my) -> renderTooltip(g, text(hint), mx, my)));
+        return addRenderableWidget(new Button(x, top - 41, w, 18, new net.minecraft.network.chat.TextComponent(caption), action, (b, g, mx, my) -> renderTooltip(g, text(hint), mx, my)));
     }
 
     private void updateSort() {
-        sort.setMessage(Component.literal((byName ? "A" : "#") + (ascending ? "\u2191" : "\u2193")));
+        sort.setMessage(new net.minecraft.network.chat.TextComponent((byName ? "A" : "#") + (ascending ? "\u2191" : "\u2193")));
     }
 
     @Override
@@ -168,7 +168,7 @@ final class TerminalScreen extends Screen {
         maxRow = Math.max(0, (state.size() + cols - 1) / cols - rows);
         row = 0;
         footer = !state.complete() ? text("loading") : state.size() == 0 ? text("empty") :
-                Component.translatable("screen.rangelens.summary", state.size());
+                new net.minecraft.network.chat.TranslatableComponent("screen.rangelens.summary", state.size());
     }
 
     private TerminalState.Entry hovered(double x, double y) {
@@ -242,7 +242,7 @@ final class TerminalScreen extends Screen {
             var stack = inventoryAt(x, y);
             if (button == 0 && stack.getItem() instanceof BlockItem item) {
                 sample = new ItemStack(item);
-                labels[ContainerFilter.CUSTOM.ordinal()] = Component.translatable("screen.rangelens.sample", item.getBlock().getName());
+                labels[ContainerFilter.CUSTOM.ordinal()] = new net.minecraft.network.chat.TranslatableComponent("screen.rangelens.sample", item.getBlock().getName());
                 reload(ContainerFilter.CUSTOM);
             } else if (button == 1) {
                 picking = false;
@@ -294,7 +294,7 @@ final class TerminalScreen extends Screen {
                 preferredColumns = c;
                 preferredRows = r;
                 int first = row * cols;
-                rebuildWidgets();
+                init(minecraft, width, height);
                 row = Math.min(maxRow, first / cols);
             }
             return true;
