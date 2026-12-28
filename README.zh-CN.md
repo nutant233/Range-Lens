@@ -2,7 +2,7 @@
 
 [English](README.md)
 
-**Minecraft 1.20.1 · Forge · Java 17**
+**Minecraft 1.21.1 · NeoForge · Java 21**
 
 忘了把物品放在哪个箱子里？把鼠标移到同种物品上，按 **K** 就能隔墙看到匹配容器的青色轮廓。想查看附近有哪些物品，可以合成范围终端。
 

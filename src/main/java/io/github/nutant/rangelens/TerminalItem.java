@@ -9,16 +9,14 @@ import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
-import net.minecraftforge.registries.DeferredRegister;
-import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.registries.RegistryObject;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+import net.neoforged.neoforge.registries.DeferredRegister;
 
 public final class TerminalItem extends Item {
 
-    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, Lens.ID);
-    public static final RegistryObject<TerminalItem> TERMINAL = ITEMS.register("terminal", TerminalItem::new);
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.createItems(Lens.ID);
+    public static final java.util.function.Supplier<TerminalItem> TERMINAL = ITEMS.register("terminal", TerminalItem::new);
 
     private TerminalItem() {
         super(new Properties().stacksTo(1));
@@ -27,7 +25,7 @@ public final class TerminalItem extends Item {
     static void register(IEventBus bus) {
         ITEMS.register(bus);
         bus.addListener((BuildCreativeModeTabContentsEvent event) -> {
-            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(TERMINAL);
+            if (event.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) event.accept(TERMINAL.get());
         });
     }
 

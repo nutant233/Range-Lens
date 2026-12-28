@@ -1,7 +1,6 @@
 package io.github.nutant.rangelens.network;
 
-import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import io.netty.buffer.Unpooled;
 import org.junit.Test;
@@ -12,21 +11,7 @@ public class RequestTest {
 
     @Test
     public void terminalRequestPreservesPresetFilter() {
-        // The vanilla stack codec needs a running Forge registry. Only exercise the request header here.
-        var buffer = new FriendlyByteBuf(Unpooled.buffer()) {
-
-            @Override
-            public FriendlyByteBuf writeItem(ItemStack stack) {
-                writeBoolean(false);
-                return this;
-            }
-
-            @Override
-            public ItemStack readItem() {
-                assertFalse(readBoolean());
-                return null;
-            }
-        };
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), null);
         try {
             for (var filter : ContainerFilter.values()) {
                 if (filter == ContainerFilter.CUSTOM) continue;

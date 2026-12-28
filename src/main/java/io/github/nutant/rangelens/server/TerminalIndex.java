@@ -8,10 +8,12 @@ import it.unimi.dsi.fastutil.Hash;
 import it.unimi.dsi.fastutil.objects.Object2LongLinkedOpenCustomHashMap;
 
 import java.util.ArrayList;
-import java.util.Objects;
 
 /** Only owned copies become keys. Inventory stacks can change between server ticks. */
+@lombok.RequiredArgsConstructor
 final class TerminalIndex {
+
+    private final net.minecraft.core.RegistryAccess registries;
 
     private static final int MAX_TYPES = 8192;
     private static final int PAGE_BYTES = 48000;
@@ -20,12 +22,12 @@ final class TerminalIndex {
 
         @Override
         public int hashCode(ItemStack stack) {
-            return System.identityHashCode(stack.getItem()) * 31 + Objects.hashCode(stack.getTag());
+            return ItemStack.hashItemAndComponents(stack);
         }
 
         @Override
         public boolean equals(ItemStack a, ItemStack b) {
-            return a == b || a != null && b != null && ItemStack.isSameItemSameTags(a, b);
+            return a == b || a != null && b != null && ItemStack.isSameItemSameComponents(a, b);
         }
     };
     private final Object2LongLinkedOpenCustomHashMap<ItemStack> totals = new Object2LongLinkedOpenCustomHashMap<>(IDENTITY);
@@ -48,8 +50,8 @@ final class TerminalIndex {
         estimatedBytes += size;
     }
 
-    private static int tagBytes(ItemStack stack) {
-        return stack.hasTag() ? stack.getTag().sizeInBytes() : 0;
+    private int tagBytes(ItemStack stack) {
+        return StoredItem.componentBytes(stack, registries);
     }
 
     boolean truncated() {

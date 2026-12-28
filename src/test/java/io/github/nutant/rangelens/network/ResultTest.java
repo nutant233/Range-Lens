@@ -1,7 +1,7 @@
 package io.github.nutant.rangelens.network;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 
 import io.netty.buffer.Unpooled;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
@@ -20,15 +20,15 @@ public class ResultTest {
         var packed = new LongArrayList(positions.size());
         for (var pos : positions) packed.add(pos.asLong());
         var result = new Result(42, QueryMode.LOCATE, true, true, Collections.emptyList(), packed);
-        var legacy = new FriendlyByteBuf(Unpooled.buffer());
-        var encoded = new FriendlyByteBuf(Unpooled.buffer());
+        var legacy = new RegistryFriendlyByteBuf(Unpooled.buffer(), null);
+        var encoded = new RegistryFriendlyByteBuf(Unpooled.buffer(), null);
         try {
             legacy.writeInt(42);
             legacy.writeEnum(QueryMode.LOCATE);
             legacy.writeBoolean(true);
             legacy.writeBoolean(true);
             legacy.writeVarInt(0);
-            legacy.writeCollection(positions, FriendlyByteBuf::writeBlockPos);
+            legacy.writeCollection(positions, RegistryFriendlyByteBuf::writeBlockPos);
             result.write(encoded);
             assertEquals(legacy, encoded);
             assertEquals(result, Result.read(legacy));

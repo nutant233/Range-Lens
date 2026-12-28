@@ -16,7 +16,7 @@ record SearchScope(ServerPlayer player, ServerLevel level, BlockPos origin, int 
     boolean readable(BlockEntity be) {
         BlockPos pos = be.getBlockPos();
         if (be.isRemoved() || origin.distSqr(pos) > radius * radius || !level.hasChunkAt(pos) || !level.getWorldBorder().isWithinBounds(pos) || !level.mayInteract(player, pos)) return false;
-        if (be instanceof RandomizableContainerBlockEntity loot && loot.lootTable != null) return false;
+        if (be instanceof RandomizableContainerBlockEntity loot && loot.getLootTable() != null) return false;
         return !(be instanceof BaseContainerBlockEntity container) || container.canOpen(player);
     }
 

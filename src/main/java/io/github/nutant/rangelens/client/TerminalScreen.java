@@ -140,12 +140,6 @@ final class TerminalScreen extends Screen {
     }
 
     @Override
-    public void tick() {
-        search.tick();
-        radius.tick();
-    }
-
-    @Override
     public boolean isPauseScreen() {
         return false;
     }
@@ -255,7 +249,7 @@ final class TerminalScreen extends Screen {
         picking = false;
         if (button == 0 && radius.isMouseOver(x, y)) {
             setFocused(radius);
-            radius.moveCursorToEnd();
+            radius.moveCursorToEnd(false);
             radius.setHighlightPos(0);
             return true;
         }
@@ -313,7 +307,7 @@ final class TerminalScreen extends Screen {
     }
 
     @Override
-    public boolean mouseScrolled(double x, double y, double delta) {
+    public boolean mouseScrolled(double x, double y, double horizontal, double delta) {
         if (picking) return true;
         row = Mth.clamp(row - (int) Math.signum(delta), 0, maxRow);
         return true;
@@ -336,7 +330,7 @@ final class TerminalScreen extends Screen {
         }
         if (key == GLFW.GLFW_KEY_F && hasControlDown()) {
             setFocused(search);
-            search.moveCursorToEnd();
+            search.moveCursorToEnd(false);
             search.setHighlightPos(0);
             return true;
         }
@@ -353,7 +347,7 @@ final class TerminalScreen extends Screen {
 
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-        renderBackground(g);
+        renderBackground(g, mouseX, mouseY, partialTick);
         int right = left + gridWidth + 14, bottom = top + gridHeight;
         int panel = dark ? 0xff353f4b : 0xffc6c6c6;
         int ink = dark ? 0xffe2edf4 : 0xff303030;

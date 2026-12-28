@@ -13,19 +13,18 @@ import appeng.api.networking.security.IActionSource;
 import appeng.api.stacks.AEItemKey;
 import appeng.api.stacks.AEKey;
 import appeng.api.storage.MEStorage;
-import appeng.blockentity.storage.ChestBlockEntity;
 import appeng.blockentity.storage.DriveBlockEntity;
+import appeng.blockentity.storage.MEChestBlockEntity;
 
 import it.unimi.dsi.fastutil.objects.Object2LongMap;
 import it.unimi.dsi.fastutil.objects.Reference2LongMap;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.function.ObjLongConsumer;
-
-import javax.annotation.Nullable;
 
 /** Loaded only when AE2 is present. Read the installed cells independently of the ME grid. */
 public final class AeStorageSources extends StorageSources {
@@ -42,7 +41,7 @@ public final class AeStorageSources extends StorageSources {
     public boolean open(BlockEntity be, ServerPlayer player) {
         var before = player.containerMenu;
         if (be instanceof DriveBlockEntity drive) drive.openMenu(player);
-        else if (be instanceof ChestBlockEntity chest) chest.openGui(player);
+        else if (be instanceof MEChestBlockEntity chest) chest.openGui(player);
         else return false;
         return player.containerMenu != before && player.containerMenu != player.inventoryMenu;
     }

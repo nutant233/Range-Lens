@@ -6,10 +6,10 @@ import io.github.nutant.rangelens.network.Result;
 import io.github.nutant.rangelens.storage.StorageSources;
 
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
-import net.minecraftforge.event.server.ServerStoppedEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
 import com.mojang.logging.LogUtils;
 import lombok.RequiredArgsConstructor;
@@ -35,8 +35,8 @@ public final class SearchService {
         else LensNetwork.reply(player, Result.empty(request));
     }
 
-    private void tick(TickEvent.ServerTickEvent event) {
-        if (event.phase != TickEvent.Phase.END || jobs.isEmpty()) return;
+    private void tick(ServerTickEvent.Post event) {
+        if (jobs.isEmpty()) return;
         long start = System.nanoTime();
         for (int i = 0; i < 4096 && !jobs.isEmpty(); i++) {
             SearchJob job = jobs.next();

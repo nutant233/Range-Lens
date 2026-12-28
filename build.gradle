@@ -1,7 +1,7 @@
 plugins {
     id 'eclipse'
     id 'idea'
-    id 'net.minecraftforge.gradle' version "${forgegradle_version}"
+    id 'net.neoforged.moddev' version "${moddev_version}"
     id 'com.diffplug.spotless' version "${spotless_version}"
 }
 
@@ -9,71 +9,43 @@ group = mod_group_id
 version = mod_version
 
 base {
-    archivesName = mod_id
+    archivesName = "${mod_id}-neoforge-${minecraft_version}"
 }
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(java_toolchain)
 }
 
-minecraft {
-    mappings channel: mapping_channel, version: mapping_version
-    copyIdeResources = true
-    accessTransformer = file('src/main/resources/META-INF/accesstransformer.cfg')
-
+neoForge {
+    version = neoforge_version
     runs {
-        configureEach {
-            workingDirectory project.file('run')
-            property 'forge.logging.markers', 'REGISTRIES'
-            property 'forge.logging.console.level', 'debug'
-            mods {
-                "${mod_id}" {
-                    source sourceSets.main
-                }
-            }
-        }
-        client {
-            property 'forge.enabledGameTestNamespaces', mod_id
-        }
+        client { client() }
         server {
-            property 'forge.enabledGameTestNamespaces', mod_id
-            args '--nogui'
+            server()
+            programArgument '--nogui'
         }
-        gameTestServer {
-            property 'forge.enabledGameTestNamespaces', mod_id
-        }
-        data {
-            workingDirectory project.file('run')
-            args '--mod', mod_id, '--all', '--output', file('src/generated/resources/'), '--existing', file('src/main/resources/')
-        }
+    }
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
     }
 }
 
+
 repositories {
-    exclusiveContent {
-        forRepository { maven { url = 'https://maven.blamejared.com/' } }
-        filter { includeGroup 'mezz.jei' }
-    }
-    exclusiveContent {
-        forRepository { maven { url = 'https://maven.shedaniel.me/' } }
-        filter {
-            includeGroup 'me.shedaniel'
-            includeGroup 'me.shedaniel.cloth'
-        }
-    }
     mavenCentral()
-    maven { url = 'https://modmaven.dev/' }
-    maven { url = 'https://api.modrinth.com/maven' }
+    exclusiveContent {
+        forRepository { maven { url = 'https://api.modrinth.com/maven' } }
+        filter { includeGroup 'maven.modrinth' }
+    }
 }
 
 dependencies {
-    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
-    compileOnly(findProperty('aeJar') ? files(property('aeJar')) : "appeng:appliedenergistics2-forge:${ae2_version}@jar")
-    compileOnly(findProperty('emiJar') ? files(property('emiJar')) : "maven.modrinth:emi:${emi_version}@jar")
-
-    compileOnly "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}@jar"
-    compileOnly "me.shedaniel:RoughlyEnoughItems-api-forge:${rei_version}@jar"
-    compileOnly "me.shedaniel.cloth:cloth-config-forge:${cloth_config_version}@jar"
+    compileOnly "maven.modrinth:jei:${jei_version}@jar"
+    compileOnly "maven.modrinth:emi:${emi_version}@jar"
+    compileOnly "maven.modrinth:rei:${rei_version}@jar"
+    compileOnly "maven.modrinth:cloth-config:${cloth_config_version}@jar"
+    compileOnly "maven.modrinth:ae2:${ae2_version}@jar"
+    compileOnly "maven.modrinth:architectury-api:${architectury_api_version}@jar"
 
     def lombok = "org.projectlombok:lombok:${lombok_version}"
     compileOnly lombok
@@ -83,9 +55,12 @@ dependencies {
     testImplementation "junit:junit:${junit_version}"
 }
 
+sourceSets.test.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.test.runtimeClasspath += sourceSets.main.runtimeClasspath
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
-    options.release = 17
+    options.release = java_toolchain as int
 }
 
 processResources {
@@ -100,7 +75,7 @@ processResources {
             minecraft_version_range: minecraft_version_range
     ]
     inputs.properties replaceProperties
-    filesMatching(['META-INF/mods.toml', 'pack.mcmeta']) {
+    filesMatching(['META-INF/neoforge.mods.toml', 'pack.mcmeta']) {
         expand replaceProperties
     }
 }
@@ -115,7 +90,6 @@ jar {
             'Implementation-Version': mod_version,
             'Implementation-Vendor': mod_authors
     ])
-    finalizedBy 'reobfJar'
 }
 
 spotless {

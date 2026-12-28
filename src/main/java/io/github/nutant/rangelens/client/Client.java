@@ -11,12 +11,12 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
-import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
-import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
-import net.minecraftforge.client.gui.overlay.VanillaGuiOverlay;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.event.TickEvent;
-import net.minecraftforge.eventbus.api.IEventBus;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
+import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
+import net.neoforged.neoforge.common.NeoForge;
 
 public final class Client {
 
@@ -30,17 +30,19 @@ public final class Client {
     public static void init(IEventBus modBus) {
         modBus.addListener(ClientKeys::register);
         modBus.addListener(Client::registerOverlays);
-        IEventBus bus = MinecraftForge.EVENT_BUS;
+        IEventBus bus = NeoForge.EVENT_BUS;
         bus.addListener(ClientKeys::keyPressed);
         bus.addListener(Highlights::render);
         bus.addListener(Client::tick);
         bus.addListener(Client::logout);
     }
 
-    private static void registerOverlays(RegisterGuiOverlaysEvent event) {
-        event.registerAbove(VanillaGuiOverlay.RECORD_OVERLAY.id(), "searching", (gui, graphics, partialTick, width, height) -> {
+    private static void registerOverlays(RegisterGuiLayersEvent event) {
+        event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("rangelens", "searching"), (graphics, partialTick) -> {
             if (pending == null) return;
-            Minecraft mc = gui.getMinecraft();
+            Minecraft mc = Minecraft.getInstance();
+            var gui = mc.gui;
+            int width = graphics.guiWidth(), height = graphics.guiHeight();
             if (mc.options.hideGui || mc.screen instanceof TerminalScreen) return;
             // Leave one line above Forge's action bar, including extra health rows.
             int actionBar = Math.max(68, Math.max(gui.leftHeight, gui.rightHeight) + 9);
@@ -48,8 +50,7 @@ public final class Client {
         });
     }
 
-    private static void tick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) return;
+    private static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
         if (level != mc.level) {
             clear();
@@ -75,7 +76,7 @@ public final class Client {
     }
 
     static void refresh(ContainerFilter filter, Block block) {
-        send(QueryMode.TERMINAL, ItemStack.EMPTY, filter, block);
+        send(QueryMode.TERMINAL, null, filter, block);
     }
 
     static void request(QueryMode mode, ItemStack stack) {

@@ -40,7 +40,7 @@ final class SearchJob implements ObjLongConsumer<ItemStack> {
         this.sources = sources;
         this.request = request;
         chunks = new ChunkRange(scope.origin().getX(), scope.origin().getZ(), scope.radius());
-        index = request.mode() == QueryMode.TERMINAL ? new TerminalIndex() : null;
+        index = request.mode() == QueryMode.TERMINAL ? new TerminalIndex(scope.level().registryAccess()) : null;
     }
 
     ServerPlayer player() {
@@ -60,7 +60,7 @@ final class SearchJob implements ObjLongConsumer<ItemStack> {
         if (!blocks.isEmpty()) {
             current = blocks.remove(blocks.size() - 1);
             matched = false;
-            if (request.filter().matches(current, request.block()) && scope.readable(current)) cursor = sources.cursor(current, request.stack());
+            if (request.filter().matches(current, request.block()) && scope.readable(current)) cursor = sources.cursor(current, index == null ? request.stack() : ItemStack.EMPTY);
             return false;
         }
         if (chunks.advance()) {

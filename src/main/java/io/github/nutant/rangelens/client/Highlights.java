@@ -10,7 +10,7 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.RenderType.CompositeState;
 import net.minecraft.core.BlockPos;
-import net.minecraftforge.client.event.RenderLevelStageEvent;
+import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.DefaultVertexFormat;
@@ -60,7 +60,6 @@ final class Highlights {
     }
 
     static void render(RenderLevelStageEvent event) {
-        // Forge 1.20.1 passes the projection stack at AFTER_LEVEL. Use the world view here.
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES || positions.isEmpty()) return;
         PoseStack pose = event.getPoseStack();
         var camera = event.getCamera().getPosition();

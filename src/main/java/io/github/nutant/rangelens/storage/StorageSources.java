@@ -6,16 +6,15 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraftforge.common.capabilities.ForgeCapabilities;
-import net.minecraftforge.fml.ModList;
-import net.minecraftforge.items.IItemHandler;
-import net.minecraftforge.items.wrapper.InvWrapper;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.wrapper.InvWrapper;
 
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.function.ObjLongConsumer;
-
-import javax.annotation.Nullable;
 
 public class StorageSources {
 
@@ -30,7 +29,7 @@ public class StorageSources {
     @Nullable
     public StorageCursor cursor(BlockEntity be, ItemStack target) {
         // Each physical half appears in the chunk scan. Forge's combined capability would count both twice.
-        IItemHandler handler = be instanceof ChestBlockEntity chest ? new InvWrapper(chest) : be.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        IItemHandler handler = be instanceof ChestBlockEntity chest ? new InvWrapper(chest) : be.getLevel().getCapability(Capabilities.ItemHandler.BLOCK, be.getBlockPos(), null);
         return handler == null ? null : new Slots(handler, target);
     }
 
@@ -50,7 +49,7 @@ public class StorageSources {
             int size = handler.getSlots();
             if (slot >= size) return false;
             ItemStack stack = handler.getStackInSlot(slot++);
-            if (!stack.isEmpty() && (target.isEmpty() || ItemStack.isSameItemSameTags(stack, target))) {
+            if (!stack.isEmpty() && (target.isEmpty() || ItemStack.isSameItemSameComponents(stack, target))) {
                 sink.accept(stack, stack.getCount());
             }
             return slot < size;

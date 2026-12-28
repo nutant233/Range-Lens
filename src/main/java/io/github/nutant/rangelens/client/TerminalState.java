@@ -3,9 +3,9 @@ package io.github.nutant.rangelens.client;
 import io.github.nutant.rangelens.network.Result;
 import io.github.nutant.rangelens.network.StoredItem;
 
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraftforge.registries.ForgeRegistries;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -110,7 +110,7 @@ final class TerminalState {
         boolean matches(Term[] terms) {
             if (terms.length == 0) return true;
             if (key == null) {
-                key = ForgeRegistries.ITEMS.getKey(item.stack().getItem());
+                key = BuiltInRegistries.ITEM.getKey(item.stack().getItem());
                 id = key.toString();
             }
             for (Term term : terms) {

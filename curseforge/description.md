@@ -1,6 +1,6 @@
-# Range Lens
+![Which chest was it? Hover an item and press K to find it.](images/locate.png)
 
-**Minecraft 1.20.1 · Forge · Java 17**
+**Minecraft 1.21.1 · NeoForge · Java 21**
 
 You need a stack of redstone. You know you have one somewhere. Hover over redstone in your inventory or in JEI, REI or EMI and press **K**. The containers holding it light up in cyan for 15 seconds, even through walls.
 
@@ -8,10 +8,14 @@ You need a stack of redstone. You know you have one somewhere. Hover over redsto
 
 Craft a **Range Terminal**, hold it in either hand and right-click the air. You’ll see how much of each item you have in nearby storage.
 
+![The Range Terminal displays item counts across nearby storage.](images/terminal.png)
+
 - Search by name, item ID, mod or tag. Try `@minecraft #logs` to find vanilla logs.
 - Filter by container category or click **+** to pick an exact block from your inventory. For example, you can search only trapped chests. You keep the sample.
 - Sort by quantity or name, resize the grid and switch between light and dark themes.
 - Left-click a result to highlight matching containers. Right-click to try opening the nearest one.
+
+![Pick a block from your inventory to filter by container type.](images/filter.png)
 
 ## Crafting recipe
 
