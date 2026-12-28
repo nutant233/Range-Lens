@@ -42,7 +42,7 @@ final class ClientKeys {
             Client.request(QueryMode.OPEN, hovered(mc));
         }
         while (SETTINGS.consumeClick()) {
-            if (mc.player != null && mc.gui.screen() == null) mc.gui.setScreen(new RadiusSettings());
+            if (mc.player != null && mc.screen == null) mc.setScreen(new RadiusSettings());
         }
     }
 
@@ -58,11 +58,11 @@ final class ClientKeys {
     }
 
     private static ItemStack hovered(Minecraft mc) {
-        if (mc.gui.screen() != null) {
-            if (mc.gui.screen() instanceof RadiusSettings || mc.gui.screen() instanceof TerminalScreen || mc.gui.screen().getFocused() instanceof EditBox box && box.canConsumeInput()) return ItemStack.EMPTY;
+        if (mc.screen != null) {
+            if (mc.screen instanceof RadiusSettings || mc.screen instanceof TerminalScreen || mc.screen.getFocused() instanceof EditBox box && box.canConsumeInput()) return ItemStack.EMPTY;
             if (JEI && LensJeiPlugin.typing() || REI && ReiHover.typing()) return ItemStack.EMPTY;
-            if (mc.gui.screen() instanceof AbstractContainerScreen<?> container) {
-                var slot = container.getHoveredSlot();
+            if (mc.screen instanceof AbstractContainerScreen<?> container) {
+                var slot = container.getSlotUnderMouse();
                 if (slot != null) {
                     ItemStack stack = slot.getItem();
                     if (!stack.isEmpty()) return stack;

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ChestMenu;
 import net.minecraft.world.level.block.ChestBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
-import net.minecraft.world.level.block.entity.BlockEntityTypes;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.properties.ChestType;
 
 final class ContainerOpener {
@@ -38,7 +38,7 @@ final class ContainerOpener {
             if (provider != null && player.openMenu(provider).isPresent()) return;
         }
         var type = target.getType();
-        if (provider == null || !level.getServer().isSingleplayerOwner(player.nameAndId()) || (type != BlockEntityTypes.CHEST && type != BlockEntityTypes.BARREL && type != BlockEntityTypes.TRAPPED_CHEST)) {
+        if (provider == null || !level.getServer().isSingleplayerOwner(player.nameAndId()) || (type != BlockEntityType.CHEST && type != BlockEntityType.BARREL && type != BlockEntityType.TRAPPED_CHEST)) {
             player.sendSystemMessage(Component.translatable("rangelens.approach"), true);
             return;
         }

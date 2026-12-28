@@ -29,7 +29,7 @@ public final class ReiHover {
             var favorites = overlay.getFavoritesList().orElse(null);
             if (favorites != null && favorites.containsMouse(mouse)) return item(favorites.getFocusedStack());
         }
-        return item(ScreenRegistry.getInstance().getFocusedStack(mc.gui.screen(), mouse));
+        return item(ScreenRegistry.getInstance().getFocusedStack(mc.screen, mouse));
     }
 
     private static ItemStack item(EntryStack<?> entry) {

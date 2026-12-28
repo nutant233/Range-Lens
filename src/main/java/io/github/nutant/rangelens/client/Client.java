@@ -41,9 +41,9 @@ public final class Client {
         event.registerAbove(VanillaGuiLayers.OVERLAY_MESSAGE, net.minecraft.resources.Identifier.fromNamespaceAndPath("rangelens", "searching"), (graphics, partialTick) -> {
             if (pending == null) return;
             Minecraft mc = Minecraft.getInstance();
-            var gui = mc.gui.hud;
+            var gui = mc.gui;
             int width = graphics.guiWidth(), height = graphics.guiHeight();
-            if (gui.isHidden() || mc.gui.screen() instanceof TerminalScreen) return;
+            if (mc.options.hideGui || mc.screen instanceof TerminalScreen) return;
             // Leave one line above Forge's action bar, including extra health rows.
             int actionBar = Math.max(68, Math.max(gui.leftHeight, gui.rightHeight) + 9);
             graphics.centeredText(mc.font, SEARCHING, width / 2, height - actionBar - 16, 0xff55ffff);
@@ -71,7 +71,7 @@ public final class Client {
     }
 
     public static void openTerminal() {
-        Minecraft.getInstance().gui.setScreen(new TerminalScreen());
+        Minecraft.getInstance().setScreen(new TerminalScreen());
         refresh(ContainerFilter.ALL, null);
     }
 
@@ -87,8 +87,8 @@ public final class Client {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || stack.isEmpty()) return;
         ItemStack target = stack.copyWithCount(1);
-        if (mc.gui.screen() != null) mc.gui.screen().onClose();
-        if (mc.gui.screen() != null) mc.gui.setScreen(null);
+        if (mc.screen != null) mc.screen.onClose();
+        if (mc.screen != null) mc.setScreen(null);
         Highlights.clear();
         send(mode, target, filter, block);
     }
@@ -104,7 +104,7 @@ public final class Client {
         Minecraft mc = Minecraft.getInstance();
         if (sequence != result.id() || pending != result.mode() || level != mc.level) return;
         if (pending == QueryMode.TERMINAL) {
-            if (mc.gui.screen() instanceof TerminalScreen screen) screen.receive(result);
+            if (mc.screen instanceof TerminalScreen screen) screen.receive(result);
         } else {
             Highlights.receive(result);
         }
