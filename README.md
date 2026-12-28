@@ -44,7 +44,7 @@ Opening containers requires permission and depends on distance. The host of a si
 
 ## Search radius
 
-The initial radius and default limit are both **256 blocks**. Edit `serverconfig/rangelens-server.toml` in the world folder to set the limit. For example, this setting allows searches up to 512 blocks away.
+The initial radius and default limit are both **256 blocks**. Edit `config/rangelens-server.toml` to set the limit. To override it for one world, place the file in that world’s `serverconfig/` directory. For example, this setting allows searches up to 512 blocks away.
 
 ```toml
 maxRadius = 512

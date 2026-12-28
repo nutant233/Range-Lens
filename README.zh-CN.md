@@ -44,7 +44,7 @@ Range Lens 最多检查 **81 个区块坐标**（9 × 9），只遍历已加载�
 
 ## 搜索范围
 
-首次使用的半径和默认上限均为 **256 格**。要调整世界上限，编辑存档目录下的 `serverconfig/rangelens-server.toml`，例如将上限提高到 512 格。
+首次使用的半径和默认上限均为 **256 格**。编辑 `config/rangelens-server.toml` 可修改上限。要为单个世界覆盖此设置，将该文件放到存档的 `serverconfig/` 目录下。以下示例将上限提高到 512 格。
 
 ```toml
 maxRadius = 512
